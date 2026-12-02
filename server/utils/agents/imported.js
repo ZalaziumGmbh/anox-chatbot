@@ -1,3 +1,4 @@
+const managedFiles = require("../files/postgres");
 const fs = require("fs");
 const path = require("path");
 const { safeJsonParse } = require("../http");
@@ -109,7 +110,7 @@ class ImportedPlugin {
    * @param {object} config - The configuration to update.
    * @returns {object} - The updated configuration.
    */
-  static updateImportedPlugin(hubId, config) {
+  static async updateImportedPlugin(hubId, config) {
     const configLocation = path.resolve(
       pluginsPath,
       normalizePath(hubId),
@@ -125,7 +126,7 @@ class ImportedPlugin {
 
     const { hubId: _drop, ...safeConfig } = config;
     const updatedConfig = { ...currentConfig, ...safeConfig };
-    fs.writeFileSync(configLocation, JSON.stringify(updatedConfig, null, 2));
+    await managedFiles.write(configLocation, JSON.stringify(updatedConfig, null, 2));
     return updatedConfig;
   }
 
@@ -134,11 +135,11 @@ class ImportedPlugin {
    * @param {string} hubId - The hub ID of the plugin.
    * @returns {boolean} - True if the plugin was deleted, false otherwise.
    */
-  static deletePlugin(hubId) {
+  static async deletePlugin(hubId) {
     if (!hubId) throw new Error("No plugin hubID passed.");
     const pluginFolder = path.resolve(pluginsPath, normalizePath(hubId));
     if (!this.isValidLocation(pluginFolder)) return;
-    fs.rmSync(pluginFolder, { recursive: true });
+    await managedFiles.remove(pluginFolder, true);
     return true;
   }
 
@@ -275,11 +276,15 @@ class ImportedPlugin {
       };
 
     const pluginFolder = path.resolve(pluginsPath, normalizePath(hubId));
+    if (!isWithin(pluginsPath, pluginFolder)) throw Error("Invalid plugin path");
     if (fs.existsSync(pluginFolder))
       console.log(
         "ImportedPlugin.importCommunityItemFromUrl - plugin folder already exists - will overwrite"
       );
 
+    const staging = managedFiles.enabled()
+      ? fs.mkdtempSync(path.join(require("os").tmpdir(), "chatbot-plugin-"))
+      : pluginFolder;
     try {
       const protocol = new URL(url).protocol.replace(":", "");
       const httpLib = protocol === "https" ? require("https") : require("http");
@@ -336,15 +341,16 @@ class ImportedPlugin {
         }
       }
 
-      zip.extractAllTo(pluginFolder);
+      zip.extractAllTo(staging);
 
       // We want to make sure specific keys are set to the proper values for
       // plugin.json so we read and overwrite the file with the proper values.
-      const pluginJsonPath = path.resolve(pluginFolder, "plugin.json");
+      const pluginJsonPath = path.resolve(staging, "plugin.json");
       const pluginJson = safeJsonParse(fs.readFileSync(pluginJsonPath, "utf8"));
       pluginJson.active = false;
       pluginJson.hubId = hubId;
       fs.writeFileSync(pluginJsonPath, JSON.stringify(pluginJson, null, 2));
+      if (managedFiles.enabled()) await managedFiles.replaceTree(staging, pluginFolder);
 
       console.log(
         `ImportedPlugin.importCommunityItemFromUrl - successfully imported plugin to agent-skills/${hubId}`
@@ -357,6 +363,7 @@ class ImportedPlugin {
       );
       return { success: false, error: error.message };
     } finally {
+      if (staging !== pluginFolder) fs.rmSync(staging, { recursive: true, force: true });
       if (fs.existsSync(zipFilePath)) fs.unlinkSync(zipFilePath);
     }
   }

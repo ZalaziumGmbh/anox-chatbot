@@ -11,6 +11,9 @@ async function transfer() {
     "vector-cache",
     "push-notifications",
     "assets",
+    "models",
+    "plugins",
+    "anythingllm-fs",
     "generated-images",
     "generated-files",
   ];
@@ -29,8 +32,6 @@ async function transfer() {
     }
   }
   for (const folder of folders) enumerate(folder);
-  const plugin = "plugins/anythingllm_mcp_servers.json";
-  if (fs.existsSync(path.join(root, plugin))) files.push([plugin, false]);
   const db = new Client({
     connectionString: process.env.ANOX_CHATBOT_DATABASE_URL,
   });

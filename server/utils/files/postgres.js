@@ -5,6 +5,7 @@ const { randomUUID } = require("node:crypto");
 const enabled = () => process.env.CHATBOT_FILE_BACKEND === "postgres";
 const roots = new Set([
   "documents",
+  "anythingllm-fs",
   "direct-uploads",
   "vector-cache",
   "push-notifications",
@@ -27,19 +28,20 @@ function database() {
   return pool;
 }
 
-function relative(file) {
+function relative(file, restoring = false) {
   const root = path.resolve(process.env.STORAGE_DIR);
   const key = path.relative(root, path.resolve(file));
   const parts = key.split(path.sep);
-  if (!roots.has(parts[0]) || parts.some((p) => !p || p === "." || p === ".."))
+  const known = roots.has(parts[0]) || (restoring && parts[0] === "models");
+  if (!known || parts.some((p) => !p || p === "." || p === ".."))
     throw Error("Invalid managed storage path");
   return key;
 }
 
-function publish(file, bytes) {
+function publish(file, bytes, restoring = false) {
   const root = fs.realpathSync(process.env.STORAGE_DIR);
   let parent = root;
-  for (const piece of relative(file).split(path.sep).slice(0, -1)) {
+  for (const piece of relative(file, restoring).split(path.sep).slice(0, -1)) {
     parent = path.join(parent, piece);
     try {
       fs.mkdirSync(parent, { mode: 0o700 });
@@ -123,6 +125,64 @@ async function directory(folder) {
   );
 }
 
+// Publish a complete imported directory as one database transaction. Acknowledged
+// directory changes can then be recovered even if the container disappears.
+async function replaceTree(staging, target) {
+  const key = relative(target);
+  const a = path.resolve(staging), b = path.resolve(target);
+  if (a === b || a.startsWith(b + path.sep) || b.startsWith(a + path.sep))
+    throw Error("Overlapping storage paths");
+  const client = await database().connect();
+  try {
+    await client.query("SELECT pg_advisory_lock(680713521)");
+    await client.query("BEGIN");
+    await client.query("DELETE FROM chatbot_storage.files WHERE path=$1 OR starts_with(path,$1||'/')", [key]);
+    async function record(source, name) {
+      const entry = fs.lstatSync(source);
+      if (!entry.isFile() && !entry.isDirectory()) throw Error("Unexpected storage entry");
+      await client.query("INSERT INTO chatbot_storage.files(path,content) VALUES ($1,$2)", [
+        name, entry.isFile() ? fs.readFileSync(source) : null,
+      ]);
+      if (entry.isDirectory()) {
+        for (const child of fs.readdirSync(source))
+          await record(path.join(source, child), name + "/" + child);
+      }
+    }
+    await record(staging, key);
+    await client.query("COMMIT");
+    fs.rmSync(target, { recursive: true, force: true });
+    fs.cpSync(staging, target, { recursive: true });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    try {
+      await client.query("SELECT pg_advisory_unlock(680713521)");
+      client.release();
+    } catch (error) { client.release(true); }
+  }
+}
+
+async function relocate(from, to) {
+  const source = relative(from), target = relative(to);
+  if (source === target) return;
+  if (target.startsWith(source + "/") || source.startsWith(target + "/"))
+    throw Error("Overlapping storage paths");
+  if (fs.existsSync(to) && (fs.statSync(from).isDirectory() !== fs.statSync(to).isDirectory()
+      || (fs.statSync(to).isDirectory() && fs.readdirSync(to).length)))
+    throw Error("Destination is incompatible");
+  await mutate(
+    "WITH moved AS (DELETE FROM chatbot_storage.files WHERE path=$1 OR starts_with(path,$1||'/') RETURNING path,content) " +
+      "INSERT INTO chatbot_storage.files(path,content) SELECT $2||substr(path,length($1)+1),content FROM moved " +
+      "ON CONFLICT(path) DO UPDATE SET content=excluded.content",
+    [source, target],
+    (result) => {
+      if (!result.rowCount) throw Error("Missing stored source");
+      fs.renameSync(from, to);
+    }
+  );
+}
+
 async function restore() {
   if (!enabled()) return;
   const root = path.resolve(process.env.STORAGE_DIR);
@@ -136,13 +196,13 @@ async function restore() {
     const keys = new Set(rows.map((r) => r.path));
     for (const key of keys) {
       const file = path.join(root, key);
-      if (relative(file) !== key) throw Error("Invalid stored document");
+      if (relative(file, true) !== key) throw Error("Invalid stored document");
       const row = await client.query(
         "SELECT content FROM chatbot_storage.files WHERE path=$1",
         [key]
       );
       if (row.rows[0].content === null) fs.mkdirSync(file, { recursive: true });
-      else publish(file, row.rows[0].content);
+      else publish(file, row.rows[0].content, true);
     }
     function clearStale(directory) {
       if (!fs.existsSync(directory)) return;
@@ -156,7 +216,6 @@ async function restore() {
       }
     }
     for (const folder of roots) {
-      if (folder === "plugins") continue;
       clearStale(path.join(root, folder));
     }
     await client.query("COMMIT");
@@ -168,4 +227,4 @@ async function restore() {
   }
 }
 
-module.exports = { enabled, write, remove, move, directory, restore };
+module.exports = { enabled, write, remove, move, directory, restore, replaceTree, relocate };

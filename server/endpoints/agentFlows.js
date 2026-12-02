@@ -24,7 +24,7 @@ function agentFlowEndpoints(app) {
           });
         }
 
-        const flow = AgentFlows.saveFlow(name, config, uuid);
+        const flow = await AgentFlows.saveFlow(name, config, uuid);
         if (!flow || !flow.success)
           return response
             .status(200)
@@ -141,7 +141,7 @@ function agentFlowEndpoints(app) {
     async (request, response) => {
       try {
         const { uuid } = request.params;
-        const { success } = AgentFlows.deleteFlow(uuid);
+        const { success } = await AgentFlows.deleteFlow(uuid);
 
         if (!success) {
           return response.status(500).json({
@@ -180,7 +180,7 @@ function agentFlowEndpoints(app) {
         }
 
         flow.config.active = active;
-        const { success } = AgentFlows.saveFlow(flow.name, flow.config, uuid);
+        const { success } = await AgentFlows.saveFlow(flow.name, flow.config, uuid);
 
         if (!success) {
           return response

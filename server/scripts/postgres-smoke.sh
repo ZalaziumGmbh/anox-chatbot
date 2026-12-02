@@ -22,3 +22,6 @@ with sqlite3.connect(sys.argv[1]) as db:
     assert db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 2
     assert db.execute("PRAGMA foreign_key_check").fetchone() is None
 PY
+mkdir "$scratch/file-cache"
+STORAGE_DIR="$scratch/file-cache" CHATBOT_FILE_BACKEND=postgres \
+    ANOX_CHATBOT_DATABASE_URL="$DATABASE_URL" node scripts/storage-smoke.cjs

@@ -1,3 +1,4 @@
+const managedFiles = require("../../../../files/postgres");
 const fs = require("fs/promises");
 const path = require("path");
 const filesystem = require("./lib.js");
@@ -107,7 +108,8 @@ module.exports.FilesystemCopyFile = {
                 return `Error: Destination "${destination}" already exists. Please choose a different destination.`;
               }
 
-              await copyRecursive(validSourcePath, validDestPath);
+              if (managedFiles.enabled()) await managedFiles.replaceTree(validSourcePath, validDestPath);
+              else await copyRecursive(validSourcePath, validDestPath);
               this.super.introspect(
                 `Successfully copied ${source} to ${destination}`
               );

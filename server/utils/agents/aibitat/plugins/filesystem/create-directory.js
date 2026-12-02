@@ -1,3 +1,4 @@
+const managedFiles = require("../../../../files/postgres");
 const fs = require("fs/promises");
 const filesystem = require("./lib.js");
 
@@ -64,7 +65,8 @@ module.exports.FilesystemCreateDirectory = {
                 }
               }
 
-              await fs.mkdir(validPath, { recursive: true });
+              if (managedFiles.enabled()) await managedFiles.directory(validPath);
+              else await fs.mkdir(validPath, { recursive: true });
               this.super.introspect(
                 `Successfully created directory ${dirPath}`
               );

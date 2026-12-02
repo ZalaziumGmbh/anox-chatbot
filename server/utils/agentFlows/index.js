@@ -1,3 +1,4 @@
+const managedFiles = require("../files/postgres");
 const fs = require("fs");
 const path = require("path");
 const { v4: uuidv4 } = require("uuid");
@@ -98,7 +99,7 @@ class AgentFlows {
    * @param {string|null} uuid - Optional UUID for the flow
    * @returns {Object} Result of the save operation
    */
-  static saveFlow(name, config, uuid = null) {
+  static async saveFlow(name, config, uuid = null) {
     try {
       AgentFlows.createOrCheckFlowsDir();
 
@@ -120,7 +121,7 @@ class AgentFlows {
           "This flow includes unsupported blocks. They may not be supported by your version of AnythingLLM or are not available on this platform."
         );
 
-      fs.writeFileSync(filePath, JSON.stringify({ ...config, name }, null, 2));
+      await managedFiles.write(filePath, JSON.stringify({ ...config, name }, null, 2));
       return { success: true, uuid };
     } catch (error) {
       console.error("Failed to save flow:", error);
@@ -152,14 +153,14 @@ class AgentFlows {
    * @param {string} uuid - The UUID of the flow to delete
    * @returns {Object} Result of the delete operation
    */
-  static deleteFlow(uuid) {
+  static async deleteFlow(uuid) {
     try {
       const filePath = normalizePath(
         path.join(AgentFlows.flowsDir, `${uuid}.json`)
       );
       if (!fs.existsSync(filePath) || !isWithin(AgentFlows.flowsDir, filePath))
         throw new Error(`Flow ${uuid} not found`);
-      fs.rmSync(filePath);
+      await managedFiles.remove(filePath);
       return { success: true };
     } catch (error) {
       console.error("Failed to delete flow:", error);

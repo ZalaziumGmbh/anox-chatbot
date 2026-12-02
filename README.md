@@ -42,3 +42,9 @@ For a fenced conversion, initialize an empty target with its provider migrations
 `python3 scripts/transfer.py import /path/to/anythingllm.db` in `server/` with psycopg 3
 and the migration login in `DATABASE_URL`. For rollback use `export` with an empty migrated
 SQLite target. The transfer checks row digests and preserves sequence values before commit.
+
+With the managed PostgreSQL file backend, run `node scripts/transfer-files.cjs`
+against the stopped source before removing its storage mount. It verifies
+document bytes, agent files, plugin configuration and the installed offline
+model assets. At container startup the server rebuilds its working directory
+from the product database.

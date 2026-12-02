@@ -1,3 +1,4 @@
+const managedFiles = require("../../../../files/postgres");
 const fs = require("fs/promises");
 const filesystem = require("./lib.js");
 
@@ -75,7 +76,8 @@ module.exports.FilesystemMoveFile = {
                 }
               }
 
-              await fs.rename(validSourcePath, validDestPath);
+              if (managedFiles.enabled()) await managedFiles.relocate(validSourcePath, validDestPath);
+              else await fs.rename(validSourcePath, validDestPath);
               this.super.introspect(
                 `Successfully moved ${source} to ${destination}`
               );

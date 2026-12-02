@@ -12,11 +12,11 @@ function importedAgentPluginEndpoints(app) {
   app.post(
     "/experimental/agent-plugins/:hubId/toggle",
     [validatedRequest, flexUserRoleValid([ROLES.admin])],
-    (request, response) => {
+    async (request, response) => {
       try {
         const { hubId } = request.params;
         const { active } = reqBody(request);
-        const updatedConfig = ImportedPlugin.updateImportedPlugin(hubId, {
+        const updatedConfig = await ImportedPlugin.updateImportedPlugin(hubId, {
           active: Boolean(active),
         });
         response.status(200).json(updatedConfig);
@@ -30,11 +30,11 @@ function importedAgentPluginEndpoints(app) {
   app.post(
     "/experimental/agent-plugins/:hubId/config",
     [validatedRequest, flexUserRoleValid([ROLES.admin])],
-    (request, response) => {
+    async (request, response) => {
       try {
         const { hubId } = request.params;
         const { updates } = reqBody(request);
-        const updatedConfig = ImportedPlugin.updateImportedPlugin(
+        const updatedConfig = await ImportedPlugin.updateImportedPlugin(
           hubId,
           updates
         );
@@ -52,7 +52,7 @@ function importedAgentPluginEndpoints(app) {
     async (request, response) => {
       try {
         const { hubId } = request.params;
-        const result = ImportedPlugin.deletePlugin(hubId);
+        const result = await ImportedPlugin.deletePlugin(hubId);
         response.status(200).json(result);
       } catch (e) {
         console.error(e);

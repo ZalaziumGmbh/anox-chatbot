@@ -1,3 +1,4 @@
+const managedFiles = require("../../../../files/postgres");
 const fs = require("fs/promises");
 const path = require("path");
 const os = require("os");
@@ -188,6 +189,7 @@ class FilesystemManager {
    * @returns {Promise<void>}
    */
   async #atomicWrite(filePath, content) {
+    if (managedFiles.enabled()) return managedFiles.write(filePath, content);
     const tempPath = `${filePath}.${randomBytes(16).toString("hex")}.tmp`;
     try {
       await fs.writeFile(tempPath, content, "utf-8");
@@ -514,6 +516,7 @@ class FilesystemManager {
    * @returns {Promise<void>}
    */
   async writeFileContent(filePath, content) {
+    if (managedFiles.enabled()) return managedFiles.write(filePath, content);
     try {
       await fs.writeFile(filePath, content, { encoding: "utf-8", flag: "wx" });
     } catch (error) {

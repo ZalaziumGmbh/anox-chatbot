@@ -66,8 +66,10 @@ jobs:
               XDG_RUNTIME_DIR="/run/user/${test_uid}" DOCKER_HOST="unix:///run/user/${test_uid}/docker.sock" "$@"
           }
           rootless docker network create chatbot-ci
-          trap 'rootless docker rm -f chatbot-db >/dev/null; rootless docker network rm chatbot-ci >/dev/null' EXIT
-          rootless docker run -d --name chatbot-db --network chatbot-ci --memory 384m \
+          trap 'rootless docker rm -f chatbot-db >/dev/null 2>&1 || true; rootless docker network rm chatbot-ci >/dev/null' EXIT
+          rootless docker run -d --name chatbot-db --network chatbot-ci --memory 384m --user 999:999 \
+            --tmpfs /var/lib/postgresql/data:rw,mode=0700,uid=999,gid=999 \
+            --tmpfs /var/run/postgresql:rw,mode=0770,uid=999,gid=999 \
             -e POSTGRES_USER=node -e POSTGRES_DB=chatbot_ci -e POSTGRES_PASSWORD=synthetic-ci-only \
             mirror.gcr.io/library/postgres:17
           sudo runuser -u tester -- env -i HOME=/home/tester PATH=/usr/local/bin:/usr/bin:/bin \

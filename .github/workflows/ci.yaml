@@ -65,6 +65,13 @@ jobs:
             sudo runuser -u tester -- env -i HOME=/home/tester PATH=/usr/local/bin:/usr/bin:/bin \
               XDG_RUNTIME_DIR="/run/user/${test_uid}" DOCKER_HOST="unix:///run/user/${test_uid}/docker.sock" "$@"
           }
+          # Debian packages preserve ACLs during installation. Prepare only the
+          # distribution packages here, then run all project code rootless.
+          docker build --tag chatbot-ci-tools - <<'DOCKERFILE'
+          FROM mirror.gcr.io/library/node:22.23.3-slim
+          RUN apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates ffmpeg python3-psycopg && rm -rf /var/lib/apt/lists/*
+          DOCKERFILE
+          docker save chatbot-ci-tools | rootless docker load
           rootless docker network create chatbot-ci
           trap 'rootless docker rm -f chatbot-db >/dev/null 2>&1 || true; rootless docker network rm chatbot-ci >/dev/null' EXIT
           rootless docker run -d --name chatbot-db --network chatbot-ci --memory 384m --user 999:999 \
@@ -76,9 +83,7 @@ jobs:
             XDG_RUNTIME_DIR="/run/user/${test_uid}" DOCKER_HOST="unix:///run/user/${test_uid}/docker.sock" \
             GITHUB_TOKEN="$GITHUB_TOKEN" docker run --rm --network chatbot-ci --memory 3g --cpus 2 -e GITHUB_TOKEN \
             --mount type=bind,src=/home/tester/app,dst=/source,readonly \
-            mirror.gcr.io/library/node:22.23.3-slim sh -ec '
-              apt-get update -qq
-              apt-get install -y --no-install-recommends git ca-certificates ffmpeg python3-psycopg
+            chatbot-ci-tools sh -ec '
               mkdir /tmp/app
               cp -R /source/. /tmp/app/
               chown -R node:node /tmp/app

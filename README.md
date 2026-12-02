@@ -25,11 +25,7 @@ outside Git. See [agent instructions](AGENTS.md) for the project checks.
 
 ## Release
 
-`main` is the integration branch. CI tests and publishes the product image.
-Run `make dev` in this repository to deploy its successful build to DEV. After
-checking DEV, `make prd` promotes exactly that image digest to PRD. Both use the
-same Compose configuration and SSH deployment routine from infrastructure;
-server addresses, secrets and data remain separate. Neither stage uses Watchtower.
+Test locally and push to `main`. Run `make prd` only when explicitly asked to release this product. It waits for the successful build of GitHub main as captured at invocation. See the [release policy](https://github.com/ZalaziumGmbH/infrastructure#product-releases).
 
 ## PostgreSQL
 

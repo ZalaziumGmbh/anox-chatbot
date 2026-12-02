@@ -1,5 +1,5 @@
 name: ci
-# CI tests and publishes main-<commit>. Product make dev/prd explicitly deploys it.
+# A push builds the product. Production publication is explicit.
 on:
   push:
     branches: [main]
@@ -140,3 +140,11 @@ jobs:
           printf '%s' "$REGISTRY_PASSWORD" | docker login --username "$REGISTRY_USER" --password-stdin docker.io >/dev/null
           docker tag zalaziumcode/anox-chatbot:latest "zalaziumcode/anox-chatbot:main-$REVISION"
           docker push "zalaziumcode/anox-chatbot:main-$REVISION"
+          docker image inspect --format '{{index .RepoDigests 0}}' "zalaziumcode/anox-chatbot:main-$REVISION" > image.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name == 'push'
+        with:
+          name: production-image
+          path: image.txt
+          if-no-files-found: error
+          overwrite: true

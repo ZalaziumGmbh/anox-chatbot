@@ -61,16 +61,22 @@ jobs:
         run: |
           set -euo pipefail
           test_uid=$(id -u tester)
+          rootless() {
+            sudo runuser -u tester -- env -i HOME=/home/tester PATH=/usr/local/bin:/usr/bin:/bin \
+              XDG_RUNTIME_DIR="/run/user/${test_uid}" DOCKER_HOST="unix:///run/user/${test_uid}/docker.sock" "$@"
+          }
+          rootless docker network create chatbot-ci
+          trap 'rootless docker rm -f chatbot-db >/dev/null; rootless docker network rm chatbot-ci >/dev/null' EXIT
+          rootless docker run -d --name chatbot-db --network chatbot-ci --memory 384m \
+            -e POSTGRES_USER=node -e POSTGRES_DB=chatbot_ci -e POSTGRES_PASSWORD=synthetic-ci-only \
+            mirror.gcr.io/library/postgres:17
           sudo runuser -u tester -- env -i HOME=/home/tester PATH=/usr/local/bin:/usr/bin:/bin \
             XDG_RUNTIME_DIR="/run/user/${test_uid}" DOCKER_HOST="unix:///run/user/${test_uid}/docker.sock" \
-            GITHUB_TOKEN="$GITHUB_TOKEN" docker run --rm --memory 3g --cpus 2 -e GITHUB_TOKEN \
+            GITHUB_TOKEN="$GITHUB_TOKEN" docker run --rm --network chatbot-ci --memory 3g --cpus 2 -e GITHUB_TOKEN \
             --mount type=bind,src=/home/tester/app,dst=/source,readonly \
             mirror.gcr.io/library/node:22.23.3-slim sh -ec '
               apt-get update -qq
-              apt-get install -y --no-install-recommends git ca-certificates ffmpeg postgresql python3-psycopg >/dev/null
-              pg_ctlcluster "$(ls /etc/postgresql)" main start
-              runuser -u postgres -- createuser node
-              runuser -u postgres -- createdb -O node chatbot_ci
+              apt-get install -y --no-install-recommends git ca-certificates ffmpeg python3-psycopg
               mkdir /tmp/app
               cp -R /source/. /tmp/app/
               chown -R node:node /tmp/app
@@ -87,7 +93,7 @@ jobs:
                   yarn prisma migrate deploy
                   node scripts/security-regression.cjs
                   node scripts/managed-smoke.cjs
-                  DATABASE_URL=postgresql://node@localhost/chatbot_ci?host=/var/run/postgresql sh scripts/postgres-smoke.sh
+                  DATABASE_URL=postgresql://node:synthetic-ci-only@chatbot-db:5432/chatbot_ci sh scripts/postgres-smoke.sh
                   cd ..
                   yarn jest --runInBand
                   (cd embed && yarn build)

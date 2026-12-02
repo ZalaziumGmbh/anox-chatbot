@@ -30,3 +30,19 @@ Run `make dev` in this repository to deploy its successful build to DEV. After
 checking DEV, `make prd` promotes exactly that image digest to PRD. Both use the
 same Compose configuration and SSH deployment routine from infrastructure;
 server addresses, secrets and data remain separate. Neither stage uses Watchtower.
+
+## PostgreSQL
+
+The default provider is SQLite. For PostgreSQL use separate schema and application
+logins on a dedicated product database. From `server/`, generate the PostgreSQL
+schema with `node scripts/postgres-schema.cjs`. With the migration login in
+`DATABASE_URL`, run `./node_modules/.bin/prisma migrate deploy --schema=prisma/postgres/schema.prisma`.
+Then set `ANOX_CHATBOT_DATABASE_URL` to the runtime login. Startup checks the
+migration history. Keep the existing storage mount for document files and the
+configured vector provider. A conversion must fence writers and preserve both
+parts of the recovery point.
+
+For a fenced conversion, initialize an empty target with its provider migrations. Run
+`python3 scripts/transfer.py import /path/to/anythingllm.db` in `server/` with psycopg 3
+and the migration login in `DATABASE_URL`. For rollback use `export` with an empty migrated
+SQLite target. The transfer checks row digests and preserves sequence values before commit.

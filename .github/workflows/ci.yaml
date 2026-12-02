@@ -67,7 +67,10 @@ jobs:
             --mount type=bind,src=/home/tester/app,dst=/source,readonly \
             mirror.gcr.io/library/node:22.23.3-slim sh -ec '
               apt-get update -qq
-              apt-get install -y --no-install-recommends git ca-certificates ffmpeg >/dev/null
+              apt-get install -y --no-install-recommends git ca-certificates ffmpeg postgresql python3-psycopg >/dev/null
+              pg_ctlcluster "$(ls /etc/postgresql)" main start
+              runuser -u postgres -- createuser node
+              runuser -u postgres -- createdb -O node chatbot_ci
               mkdir /tmp/app
               cp -R /source/. /tmp/app/
               chown -R node:node /tmp/app
@@ -84,6 +87,7 @@ jobs:
                   yarn prisma migrate deploy
                   node scripts/security-regression.cjs
                   node scripts/managed-smoke.cjs
+                  DATABASE_URL=postgresql://node@localhost/chatbot_ci?host=/var/run/postgresql sh scripts/postgres-smoke.sh
                   cd ..
                   yarn jest --runInBand
                   (cd embed && yarn build)

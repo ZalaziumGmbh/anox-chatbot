@@ -117,12 +117,12 @@ const SystemSettings = {
         return JSON.stringify([]);
       }
     },
-    text_splitter_chunk_size: (update) => {
+    text_splitter_chunk_size: async (update) => {
       try {
         if (isNullOrNaN(update)) throw new Error("Value is not a number.");
         if (Number(update) <= 0) throw new Error("Value must be non-zero.");
         const { purgeEntireVectorCache } = require("../utils/files");
-        purgeEntireVectorCache();
+        await purgeEntireVectorCache();
         return Number(update);
       } catch (e) {
         console.error(
@@ -132,12 +132,12 @@ const SystemSettings = {
         return 1000;
       }
     },
-    text_splitter_chunk_overlap: (update) => {
+    text_splitter_chunk_overlap: async (update) => {
       try {
         if (isNullOrNaN(update)) throw new Error("Value is not a number");
         if (Number(update) < 0) throw new Error("Value cannot be less than 0.");
         const { purgeEntireVectorCache } = require("../utils/files");
-        purgeEntireVectorCache();
+        await purgeEntireVectorCache();
         return Number(update);
       } catch (e) {
         console.error(

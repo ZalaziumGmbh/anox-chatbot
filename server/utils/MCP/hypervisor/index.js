@@ -113,7 +113,7 @@ class MCPHypervisor {
    * @param {string} name - The name of the MCP server to remove
    * @returns {boolean} - True if the MCP server was removed, false otherwise
    */
-  removeMCPServerFromConfig(name) {
+  async removeMCPServerFromConfig(name) {
     const servers = safeJsonParse(
       fs.readFileSync(this.mcpServerJSONPath, "utf8"),
       { mcpServers: {} }
@@ -121,7 +121,7 @@ class MCPHypervisor {
     if (!servers.mcpServers[name]) return false;
 
     delete servers.mcpServers[name];
-    fs.writeFileSync(
+    await require("../../files/postgres").write(
       this.mcpServerJSONPath,
       JSON.stringify(servers, null, 2),
       "utf8"
@@ -137,7 +137,7 @@ class MCPHypervisor {
    * @param {boolean} enabled - Whether the tool should be enabled (true) or suppressed (false)
    * @returns {{success: boolean, error: string | null, suppressedTools: string[]}}
    */
-  updateSuppressedTools(serverName, toolName, enabled) {
+  async updateSuppressedTools(serverName, toolName, enabled) {
     const servers = safeJsonParse(
       fs.readFileSync(this.mcpServerJSONPath, "utf8"),
       { mcpServers: {} }
@@ -168,7 +168,7 @@ class MCPHypervisor {
     server.anythingllm.suppressedTools = suppressedTools;
     servers.mcpServers[serverName] = server;
 
-    fs.writeFileSync(
+    await require("../../files/postgres").write(
       this.mcpServerJSONPath,
       JSON.stringify(servers, null, 2),
       "utf8"

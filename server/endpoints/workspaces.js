@@ -163,7 +163,7 @@ function workspaceEndpoints(app) {
 
         // When the upload is part of a folder upload, move the processed
         // documents from their default location into the target folder.
-        if (!!folderName) moveProcessedDocsToFolder(documents, folderName);
+        if (!!folderName) await moveProcessedDocsToFolder(documents, folderName);
 
         Collector.log(
           `Document ${originalname} uploaded processed and successfully. It is now available in documents.`

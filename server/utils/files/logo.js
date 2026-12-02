@@ -1,3 +1,4 @@
+const managedFiles = require("./postgres");
 const path = require("path");
 const fs = require("fs");
 const { getType } = require("mime");
@@ -88,7 +89,10 @@ async function renameLogoFile(originalFilename = null) {
     ? path.join(process.env.STORAGE_DIR, "assets", normalizePath(newFilename))
     : path.join(__dirname, `../../storage/assets`, normalizePath(newFilename));
 
-  fs.renameSync(originalFilepath, outputFilepath);
+  if (managedFiles.enabled()) {
+    await managedFiles.write(outputFilepath, fs.readFileSync(originalFilepath));
+    await managedFiles.remove(originalFilepath);
+  } else fs.renameSync(originalFilepath, outputFilepath);
   return newFilename;
 }
 
@@ -101,7 +105,7 @@ async function removeCustomLogo(logoFilename = LOGO_FILENAME) {
   const logoPath = path.join(assetsDirectory, normalizePath(logoFilename));
   if (!isWithin(path.resolve(assetsDirectory), path.resolve(logoPath)))
     throw new Error("Invalid file path.");
-  if (fs.existsSync(logoPath)) fs.unlinkSync(logoPath);
+  if (fs.existsSync(logoPath)) await managedFiles.remove(logoPath);
   return true;
 }
 

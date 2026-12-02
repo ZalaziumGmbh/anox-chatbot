@@ -85,7 +85,9 @@ class CreateFilesManager {
     );
 
     await fs.mkdir(parentDir, { recursive: true });
-    await fs.writeFile(filePath, buffer);
+    const managed = require("../../../../files/postgres");
+    if (managed.enabled()) await managed.write(filePath, buffer);
+    else await fs.writeFile(filePath, buffer);
 
     console.log(
       `[CreateFilesManager] writeBinaryFile completed - file saved to: ${filePath}`

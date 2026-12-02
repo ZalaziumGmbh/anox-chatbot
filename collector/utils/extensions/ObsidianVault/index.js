@@ -66,7 +66,7 @@ async function loadObsidianVault({ files = [] }) {
       const targetFileName = sanitizeFileName(
         `${slugify(file.name)}-${data.id}`
       );
-      writeToServerDocuments({
+      await writeToServerDocuments({
         data,
         filename: targetFileName,
         destinationOverride: outFolderPath,

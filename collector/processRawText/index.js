@@ -103,7 +103,7 @@ async function processRawText(textContent, metadata) {
     token_count_estimate: tokenizeString(textContent),
   };
 
-  const document = writeToServerDocuments({
+  const document = await writeToServerDocuments({
     data,
     filename: `raw-${stripAndSlug(metadata.title)}-${data.id}`,
   });

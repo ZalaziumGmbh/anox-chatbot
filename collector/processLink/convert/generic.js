@@ -96,7 +96,7 @@ async function scrapeGenericUrl({
     token_count_estimate: tokenizeString(content),
   };
 
-  const document = writeToServerDocuments({
+  const document = await writeToServerDocuments({
     data,
     filename: `url-${slugify(filename)}-${data.id}`,
   });

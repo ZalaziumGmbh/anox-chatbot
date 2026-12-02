@@ -156,7 +156,7 @@ class PushNotifications {
     } else {
       if (!fs.existsSync(this.storagePath))
         fs.mkdirSync(this.storagePath, { recursive: true });
-      fs.writeFileSync(
+      await require("../files/postgres").write(
         this.primarySubscriptionPath,
         JSON.stringify(subscription, null, 2)
       );
@@ -210,7 +210,7 @@ class PushNotifications {
       instance.#log(`New VAPID keys generated!`);
       if (!fs.existsSync(instance.storagePath))
         fs.mkdirSync(instance.storagePath, { recursive: true });
-      fs.writeFileSync(
+      await require("../files/postgres").write(
         path.resolve(instance.storagePath, `vapid-keys.json`),
         JSON.stringify(vapidKeys, null, 2)
       );

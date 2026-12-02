@@ -14,11 +14,9 @@ async function batchDeleteFiles(filesToDelete, batchSize = 500) {
 
     try {
       await Promise.all(
-        batch.map((filePath) => {
+        batch.map(async (filePath) => {
           if (!fs.existsSync(filePath)) return;
-          if (fs.lstatSync(filePath).isDirectory())
-            fs.rmSync(filePath, { recursive: true });
-          else fs.unlinkSync(filePath);
+          await require("../utils/files/postgres").remove(filePath, fs.lstatSync(filePath).isDirectory());
         })
       );
       deletedCount += batch.length;
@@ -30,7 +28,7 @@ async function batchDeleteFiles(filesToDelete, batchSize = 500) {
       // If batch fails, try individual files sync
       for (const filePath of batch) {
         try {
-          fs.unlinkSync(filePath);
+          await require("../utils/files/postgres").remove(filePath);
           deletedCount++;
         } catch (fileErr) {
           failedCount++;

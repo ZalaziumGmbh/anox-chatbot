@@ -463,6 +463,7 @@ class PGVector extends VectorDatabase {
         err
       );
       await connection.query(`ROLLBACK`);
+      throw err;
     }
     return true;
   }
@@ -474,6 +475,8 @@ class PGVector extends VectorDatabase {
    * @returns
    */
   async createTableIfNotExists(connection, dimensions = 384) {
+    if (process.env.ANOX_CHATBOT_DATABASE_URL &&
+        PGVector.connectionString() === process.env.ANOX_CHATBOT_DATABASE_URL) return;
     this.logger(`Creating embedding table with ${dimensions} dimensions`);
     await connection.query(this.createExtensionSql);
     await connection.query(this.createTableSql(dimensions));
@@ -827,7 +830,11 @@ class PGVector extends VectorDatabase {
     let connection = null;
     try {
       connection = await this.connect();
-      await connection.query(`DROP TABLE IF EXISTS "${PGVector.tableName()}"`);
+      if (process.env.ANOX_CHATBOT_DATABASE_URL && PGVector.connectionString() === process.env.ANOX_CHATBOT_DATABASE_URL) {
+        await connection.query(`DELETE FROM "${PGVector.tableName()}"`);
+      } else {
+        await connection.query(`DROP TABLE IF EXISTS "${PGVector.tableName()}"`);
+      }
       return { reset: true };
     } catch {
       return { reset: false };

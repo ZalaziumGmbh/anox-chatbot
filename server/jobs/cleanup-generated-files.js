@@ -45,7 +45,7 @@ const MIN_AGE_MS = 60 * 60 * 1000;
     for (const { path: itemPath, isDirectory } of filesToDelete) {
       try {
         if (isDirectory) fs.rmSync(itemPath, { recursive: true });
-        else fs.unlinkSync(itemPath);
+        else await require("../utils/files/postgres").remove(itemPath);
         deletedCount++;
       } catch (error) {
         failedCount++;

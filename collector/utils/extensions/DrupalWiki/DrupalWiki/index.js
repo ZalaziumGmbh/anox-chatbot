@@ -74,7 +74,7 @@ class DrupalWiki {
 
         // Pages with an empty body will lead to embedding issues / exceptions
         if (page.processedBody.trim() !== "") {
-          this.#storePage(page, encryptionWorker);
+          await this.#storePage(page, encryptionWorker);
           await this.#downloadAndProcessAttachments(page.id);
         } else {
           console.log(`Skipping page (${page.id}) since it has no content`);
@@ -179,7 +179,7 @@ class DrupalWiki {
    * @param {Page} page
    * @param {import("../../EncryptionWorker").EncryptionWorker} encryptionWorker
    */
-  #storePage(page, encryptionWorker) {
+  async #storePage(page, encryptionWorker) {
     const { hostname } = new URL(this.baseUrl);
 
     // This UUID will ensure that re-importing the same page without any changes will not
@@ -204,7 +204,7 @@ class DrupalWiki {
     console.log(
       `[DrupalWiki Loader]: Saving page '${page.title}' (${page.id}) to '${this.storagePath}/${fileName}'`
     );
-    writeToServerDocuments({
+    await writeToServerDocuments({
       data,
       filename: fileName,
       destinationOverride: this.storagePath,

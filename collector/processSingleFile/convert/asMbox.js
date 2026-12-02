@@ -65,7 +65,7 @@ async function asMbox({
     };
 
     item++;
-    const document = writeToServerDocuments({
+    const document = await writeToServerDocuments({
       data,
       filename: `${slugify(filename)}-${data.id}-msg-${item}`,
       options: { parseOnly: options.parseOnly },

@@ -71,7 +71,7 @@ async function loadGiteaRepo(args, response) {
     console.log(
       `[Gitea Loader]: Saving ${doc.metadata.source} to ${outFolder}`
     );
-    writeToServerDocuments({
+    await writeToServerDocuments({
       data,
       filename: sanitizeFileName(`${slugify(doc.metadata.source)}-${data.id}`),
       destinationOverride: outFolderPath,

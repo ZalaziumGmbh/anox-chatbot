@@ -191,7 +191,7 @@ async function bulkScrapePages(links, outFolderPath) {
         token_count_estimate: tokenizeString(content),
       };
 
-      writeToServerDocuments({
+      await writeToServerDocuments({
         data,
         filename: data.title,
         destinationOverride: outFolderPath,

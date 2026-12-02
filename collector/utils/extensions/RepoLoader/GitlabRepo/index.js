@@ -98,7 +98,7 @@ async function loadGitlabRepo(args, response) {
       `[GitLab Loader]: Saving ${doc.metadata.source} to ${outFolder}`
     );
 
-    writeToServerDocuments({
+    await writeToServerDocuments({
       data,
       filename: sanitizeFileName(`${slugify(doc.metadata.source)}-${data.id}`),
       destinationOverride: outFolderPath,

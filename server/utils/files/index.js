@@ -1,4 +1,5 @@
 const fs = require("fs");
+const managedFiles = require("./postgres");
 const path = require("path");
 const { spawn } = require("child_process");
 const { v5: uuidv5, v4: uuidv4 } = require("uuid");
@@ -296,7 +297,7 @@ async function storeVectorResult(vectorData = [], filename = null) {
 
   const digest = uuidv5(filename, uuidv5.URL);
   const writeTo = path.resolve(vectorCachePath, `${digest}.json`);
-  fs.writeFileSync(writeTo, JSON.stringify(vectorData), "utf8");
+  await managedFiles.write(writeTo, JSON.stringify(vectorData));
   return;
 }
 
@@ -313,7 +314,7 @@ async function purgeSourceDocument(filename = null) {
     return;
 
   console.log(`Purging source document of ${filename}.`);
-  fs.rmSync(filePath);
+  await managedFiles.remove(filePath);
   return;
 }
 
@@ -325,7 +326,7 @@ async function purgeVectorCache(filename = null) {
 
   if (!fs.existsSync(filePath) || !fs.lstatSync(filePath).isFile()) return;
   console.log(`Purging vector-cache of ${filename}.`);
-  fs.rmSync(filePath);
+  await managedFiles.remove(filePath);
   return;
 }
 
@@ -736,6 +737,7 @@ function moveProcessedDocsToFolder(
     fs.mkdirSync(targetFolderPath, { recursive: true });
 
   const sourceFolders = new Set();
+  const moves = [];
   for (const doc of documents) {
     const currentFolder = path.dirname(doc.location);
     if (currentFolder === folder) continue;
@@ -749,7 +751,8 @@ function moveProcessedDocsToFolder(
     if (!isWithin(basePath, sourcePath) || !isWithin(basePath, destinationPath))
       throw new Error("Invalid file location.");
 
-    fs.renameSync(sourcePath, destinationPath);
+    if (managedFiles.enabled()) moves.push([sourcePath, destinationPath]);
+    else fs.renameSync(sourcePath, destinationPath);
     sourceFolders.add(path.dirname(sourcePath));
     doc.location = path.join(folder, path.basename(doc.location));
     doc.name = path.basename(doc.location);
@@ -759,6 +762,7 @@ function moveProcessedDocsToFolder(
   // into a folder of their own. Once those documents live in the target
   // folder that folder is empty and would show up in the picker as a stray.
   // custom-documents is the default upload folder, so it is always kept.
+  const finish = () => {
   const defaultFolder = path.resolve(basePath, "custom-documents");
   for (const sourceFolder of sourceFolders) {
     const resolved = path.resolve(sourceFolder);
@@ -767,14 +771,20 @@ function moveProcessedDocsToFolder(
   }
 
   return folder;
+  };
+  if (!moves.length) return finish();
+  return (async () => {
+    for (const [from,to] of moves) await managedFiles.move(from,to);
+    return finish();
+  })();
 }
 
 /**
  * Purges the entire vector-cache folder and recreates it.
  * @returns {void}
  */
-function purgeEntireVectorCache() {
-  fs.rmSync(vectorCachePath, { recursive: true, force: true });
+async function purgeEntireVectorCache() {
+  await managedFiles.remove(vectorCachePath, true);
   fs.mkdirSync(vectorCachePath);
   return;
 }
@@ -915,7 +925,7 @@ async function saveGeneratedImage({ buffer, prompt = "" }) {
     fs.mkdirSync(generatedImagesPath, { recursive: true });
 
   const storageFilename = `img-${uuidv4()}.png`;
-  fs.writeFileSync(path.resolve(generatedImagesPath, storageFilename), buffer);
+  await managedFiles.write(path.resolve(generatedImagesPath, storageFilename), buffer);
 
   const slug =
     prompt

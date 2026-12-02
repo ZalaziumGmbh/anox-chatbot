@@ -168,7 +168,7 @@ async function loadYouTubeTranscript({ url }, options = { parseOnly: false }) {
   };
 
   console.log(`[YouTube Loader]: Saving ${metadata.title} to ${outFolder}`);
-  const document = writeToServerDocuments({
+  const document = await writeToServerDocuments({
     data,
     filename: fileName,
     destinationOverride: outFolderPath,

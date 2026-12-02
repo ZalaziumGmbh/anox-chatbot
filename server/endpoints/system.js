@@ -1,3 +1,4 @@
+const managedFiles = require("../utils/files/postgres");
 process.env.NODE_ENV === "development"
   ? require("dotenv").config({ path: `.env.${process.env.NODE_ENV}` })
   : require("dotenv").config();
@@ -844,6 +845,9 @@ function systemEndpoints(app) {
 
         const userRecord = await User.get({ id: user.id });
         const oldPfpFilename = userRecord.pfpFilename;
+        if (managedFiles.enabled()) {
+          await managedFiles.write(request.file.path, fs.readFileSync(request.file.path));
+        }
         if (oldPfpFilename) {
           const storagePath = path.join(__dirname, "../storage/assets/pfp");
           const oldPfpPath = path.join(
@@ -852,7 +856,7 @@ function systemEndpoints(app) {
           );
           if (!isWithin(path.resolve(storagePath), path.resolve(oldPfpPath)))
             throw new Error("Invalid path name");
-          if (fs.existsSync(oldPfpPath)) fs.unlinkSync(oldPfpPath);
+          if (fs.existsSync(oldPfpPath)) await managedFiles.remove(oldPfpPath);
         }
 
         const { success, error } = await User.update(user.id, {
@@ -939,7 +943,7 @@ function systemEndpoints(app) {
           );
           if (!isWithin(path.resolve(storagePath), path.resolve(oldPfpPath)))
             throw new Error("Invalid path name");
-          if (fs.existsSync(oldPfpPath)) fs.unlinkSync(oldPfpPath);
+          if (fs.existsSync(oldPfpPath)) await managedFiles.remove(oldPfpPath);
         }
 
         const { success, error } = await User.update(user.id, {

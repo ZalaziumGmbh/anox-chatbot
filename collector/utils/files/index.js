@@ -117,7 +117,7 @@ function createdDate(filepath) {
  * @param {boolean} params.options.parseOnly - If true, the file will be written to the direct uploads folder instead of the documents folder. Will be ignored if destinationOverride is provided.
  * @returns {Object} - The data with the location added.
  */
-function writeToServerDocuments({
+async function writeToServerDocuments({
   data = {},
   filename,
   destinationOverride = null,
@@ -137,9 +137,10 @@ function writeToServerDocuments({
     path.resolve(destination, safeFilename) + ".json"
   );
 
-  fs.writeFileSync(destinationFilePath, JSON.stringify(data, null, 4), {
-    encoding: "utf-8",
-  });
+  const body = JSON.stringify(data, null, 4);
+  if (process.env.CHATBOT_FILE_BACKEND === "postgres") {
+    await require("../../../server/utils/files/postgres").write(destinationFilePath, body);
+  } else fs.writeFileSync(destinationFilePath, body, "utf8");
 
   return {
     ...data,

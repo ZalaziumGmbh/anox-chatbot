@@ -36,7 +36,7 @@ const MIN_AGE_MS = 60 * 60 * 1000;
     let deleted = 0;
     for (const name of orphans) {
       try {
-        fs.unlinkSync(path.join(generatedImagesPath, name));
+        await require("../utils/files/postgres").remove(path.join(generatedImagesPath, name));
         deleted++;
       } catch (error) {
         log(`Failed to delete ${name}: ${error.message}`);

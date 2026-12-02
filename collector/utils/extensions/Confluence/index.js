@@ -92,8 +92,8 @@ async function loadConfluence(
   if (!fs.existsSync(outFolderPath))
     fs.mkdirSync(outFolderPath, { recursive: true });
 
-  docs.forEach((doc) => {
-    if (!doc.pageContent) return;
+  for (const doc of docs) {
+    if (!doc.pageContent) continue;
 
     const data = {
       id: v4(),
@@ -128,12 +128,12 @@ async function loadConfluence(
     const fileName = sanitizeFileName(
       `${slugify(doc.metadata.title)}-${data.id}`
     );
-    writeToServerDocuments({
+    await writeToServerDocuments({
       data,
       filename: fileName,
       destinationOverride: outFolderPath,
     });
-  });
+  }
 
   return {
     success: true,

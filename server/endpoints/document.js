@@ -1,3 +1,4 @@
+const managedFiles = require("../utils/files/postgres");
 const { Document } = require("../models/documents");
 const { normalizePath, documentsPath, isWithin } = require("../utils/files");
 const { reqBody } = require("../utils/http");
@@ -29,7 +30,7 @@ function documentEndpoints(app) {
           return;
         }
 
-        fs.mkdirSync(storagePath, { recursive: true });
+        await managedFiles.directory(storagePath);
         response.status(200).json({ success: true, message: null });
       } catch (e) {
         console.error(e);
@@ -59,22 +60,9 @@ function documentEndpoints(app) {
           const sourcePath = path.join(documentsPath, normalizePath(from));
           const destinationPath = path.join(documentsPath, normalizePath(to));
 
-          return new Promise((resolve, reject) => {
-            if (
-              !isWithin(documentsPath, sourcePath) ||
-              !isWithin(documentsPath, destinationPath)
-            )
-              return reject("Invalid file location");
-
-            fs.rename(sourcePath, destinationPath, (err) => {
-              if (err) {
-                console.error(`Error moving file ${from} to ${to}:`, err);
-                reject(err);
-              } else {
-                resolve();
-              }
-            });
-          });
+          if (!isWithin(documentsPath, sourcePath) || !isWithin(documentsPath, destinationPath))
+            return Promise.reject(Error("Invalid file location"));
+          return managedFiles.move(sourcePath, destinationPath);
         });
 
         Promise.all(movePromises)

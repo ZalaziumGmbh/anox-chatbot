@@ -239,7 +239,7 @@ class MCPCompatibilityLayer extends MCPHypervisor {
     const mcp = this.mcps[name];
     const online = !!mcp ? !!(await mcp.ping()) : false; // If the server is not in the mcps object, it is not running
     if (online) this.pruneMCPServer(name);
-    this.removeMCPServerFromConfig(name);
+    await this.removeMCPServerFromConfig(name);
 
     delete this.mcps[name];
     delete this.mcpLoadingResults[name];

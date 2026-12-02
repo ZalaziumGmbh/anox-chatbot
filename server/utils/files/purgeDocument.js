@@ -80,7 +80,7 @@ async function purgeFolder(folderName = null) {
   }
 
   await Promise.all(purgePromises.flat().map((f) => f()));
-  fs.rmSync(subFolderPath, { recursive: true }); // Delete target document-folder and source files.
+  await require("./postgres").remove(subFolderPath, true); // Delete target document-folder and source files.
 
   return;
 }

@@ -73,7 +73,7 @@ async function asPdf({
     token_count_estimate: tokenizeString(content),
   };
 
-  const document = writeToServerDocuments({
+  const document = await writeToServerDocuments({
     data,
     filename: `${slugify(filename)}-${data.id}`,
     options: { parseOnly: options.parseOnly },

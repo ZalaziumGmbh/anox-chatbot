@@ -35,6 +35,9 @@ if [ "${MANAGED_RUNTIME:-false}" = "true" ]; then
   cd /app/server/ || exit 1
   export CHECKPOINT_DISABLE=1
   prepare_database || exit 1
+  if [ "${CHATBOT_FILE_BACKEND:-}" = postgres ]; then
+    node -e 'require("./utils/files/postgres").restore().catch(() => { console.error("Managed file restoration failed"); process.exitCode = 1; })' || exit 1
+  fi
   node /app/server/scripts/managed-bootstrap.cjs || exit 1
   node /app/server/index.js &
   server_pid=$!

@@ -99,7 +99,7 @@ async function asXlsx({
         token_count_estimate: tokenizeString(combinedContent),
       };
 
-      const document = writeToServerDocuments({
+      const document = await writeToServerDocuments({
         data: combinedData,
         filename: `${slugify(path.basename(filename))}-${combinedData.id}`,
         destinationOverride: null,
@@ -139,7 +139,7 @@ async function asXlsx({
           token_count_estimate: tokenizeString(content),
         };
 
-        const document = writeToServerDocuments({
+        const document = await writeToServerDocuments({
           data: sheetData,
           filename: `sheet-${slugify(name)}-${sheetData.id}`,
           destinationOverride: outFolderPath,

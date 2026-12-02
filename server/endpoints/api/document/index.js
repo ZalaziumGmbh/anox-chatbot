@@ -1,3 +1,4 @@
+const managedFiles = require("../../../utils/files/postgres");
 const { Telemetry } = require("../../../models/telemetry");
 const { validApiKey } = require("../../../utils/middleware/validApiKey");
 const { handleAPIFileUpload } = require("../../../utils/files/multer");
@@ -299,7 +300,7 @@ function apiDocumentEndpoints(app) {
 
         // For each processed document, check if it is already in the desired folder.
         // If not, move it using similar logic as in the move-files endpoint.
-        const folder = moveProcessedDocsToFolder(documents, folderName);
+        const folder = await moveProcessedDocsToFolder(documents, folderName);
 
         Collector.log(
           `Document ${originalname} uploaded, processed, and moved to folder ${folder} successfully.`
@@ -1006,7 +1007,7 @@ function apiDocumentEndpoints(app) {
           return;
         }
 
-        fs.mkdirSync(storagePath, { recursive: true });
+        await managedFiles.directory(storagePath);
         response.status(200).json({ success: true, message: null });
       } catch (e) {
         console.error(e);
@@ -1133,22 +1134,9 @@ function apiDocumentEndpoints(app) {
         const movePromises = moveableFiles.map(({ from, to }) => {
           const sourcePath = path.join(documentsPath, normalizePath(from));
           const destinationPath = path.join(documentsPath, normalizePath(to));
-          return new Promise((resolve, reject) => {
-            if (
-              !isWithin(documentsPath, sourcePath) ||
-              !isWithin(documentsPath, destinationPath)
-            )
-              return reject("Invalid file location");
-
-            fs.rename(sourcePath, destinationPath, (err) => {
-              if (err) {
-                console.error(`Error moving file ${from} to ${to}:`, err);
-                reject(err);
-              } else {
-                resolve();
-              }
-            });
-          });
+          if (!isWithin(documentsPath, sourcePath) || !isWithin(documentsPath, destinationPath))
+            return Promise.reject(Error("Invalid file location"));
+          return managedFiles.move(sourcePath, destinationPath);
         });
         Promise.all(movePromises)
           .then(() => {

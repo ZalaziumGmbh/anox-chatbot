@@ -31,7 +31,9 @@ jobs:
           printf 'deb [arch=%s signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu %s stable\n' \
             "$(dpkg --print-architecture)" "$VERSION_CODENAME" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
           sudo apt-get update -qq
-          sudo apt-get install -y uidmap dbus-user-session docker-ce-rootless-extras skopeo
+          # Name dbus-daemon so apt upgrades it with dbus-user-session. Otherwise apt satisfies
+          # the new dbus-user-session with dbus-broker, and on the runner rootless runc failed to authenticate to that user bus.
+          sudo apt-get install -y uidmap dbus-user-session dbus-daemon docker-ce-rootless-extras skopeo
           sudo useradd --create-home tester
           test_uid=$(id -u tester)
           sudo loginctl enable-linger tester

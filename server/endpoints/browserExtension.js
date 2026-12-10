@@ -14,6 +14,7 @@ const {
   safeJsonParse,
 } = require("../utils/http");
 const { validatedRequest } = require("../utils/middleware/validatedRequest");
+const { largeRequestBody } = require("../utils/middleware/requestBody");
 const {
   flexUserRoleValid,
   ROLES,
@@ -110,7 +111,7 @@ function browserExtensionEndpoints(app) {
 
   app.post(
     "/browser-extension/embed-content",
-    [validBrowserExtensionApiKey],
+    [validBrowserExtensionApiKey, largeRequestBody],
     async (request, response) => {
       try {
         const { workspaceId, textContent, metadata } = reqBody(request);
@@ -157,7 +158,7 @@ function browserExtensionEndpoints(app) {
 
   app.post(
     "/browser-extension/upload-content",
-    [validBrowserExtensionApiKey],
+    [validBrowserExtensionApiKey, largeRequestBody],
     async (request, response) => {
       try {
         const { textContent, metadata } = reqBody(request);
@@ -280,7 +281,7 @@ function browserExtensionEndpoints(app) {
 
   app.post(
     "/browser-extension/stream-chat",
-    [validBrowserExtensionApiKey],
+    [validBrowserExtensionApiKey, largeRequestBody],
     async (request, response) => {
       try {
         const {

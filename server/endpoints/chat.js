@@ -1,6 +1,7 @@
 const { v4: uuidv4 } = require("uuid");
 const { reqBody, userFromSession, multiUserMode } = require("../utils/http");
 const { validatedRequest } = require("../utils/middleware/validatedRequest");
+const { largeRequestBody } = require("../utils/middleware/requestBody");
 const { Telemetry } = require("../models/telemetry");
 const { streamChatWithWorkspace } = require("../utils/chats/stream");
 const {
@@ -22,7 +23,12 @@ function chatEndpoints(app) {
 
   app.post(
     "/workspace/:slug/stream-chat",
-    [validatedRequest, flexUserRoleValid([ROLES.all]), validWorkspaceSlug],
+    [
+      validatedRequest,
+      flexUserRoleValid([ROLES.all]),
+      validWorkspaceSlug,
+      largeRequestBody,
+    ],
     async (request, response) => {
       try {
         const user = await userFromSession(request, response);
@@ -113,6 +119,7 @@ function chatEndpoints(app) {
       validatedRequest,
       flexUserRoleValid([ROLES.all]),
       validWorkspaceAndThreadSlug,
+      largeRequestBody,
     ],
     async (request, response) => {
       try {

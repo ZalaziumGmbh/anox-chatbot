@@ -1,6 +1,21 @@
 const prisma = require("../utils/prisma");
+const os = require("os");
 const { v4: uuidv4 } = require("uuid");
-const ip = require("ip");
+
+/**
+ * First external IPv4 address of this machine for the development connection URL,
+ * falling back to loopback like the former `ip.address()`.
+ * @returns {string}
+ */
+function localIPv4Address() {
+  for (const addresses of Object.values(os.networkInterfaces())) {
+    const external = addresses?.find(
+      (address) => address.family === "IPv4" && !address.internal
+    );
+    if (external) return external.address;
+  }
+  return "127.0.0.1";
+}
 
 /**
  * @typedef {Object} TemporaryMobileDeviceRequest
@@ -100,7 +115,7 @@ const MobileDevice = {
     let baseUrl = "/api/mobile";
     if (process.env.NODE_ENV === "production") baseUrl = "/api/mobile";
     else
-      baseUrl = `http://${ip.address()}:${process.env.SERVER_PORT || 3001}/api/mobile`;
+      baseUrl = `http://${localIPv4Address()}:${process.env.SERVER_PORT || 3001}/api/mobile`;
 
     const tempToken = this.registerTempToken(user);
     baseUrl = `${baseUrl}?t=${tempToken}`;

@@ -64,8 +64,11 @@
   "resolutions": {
     "string-width": "^4.2.3",
     "wrap-ansi": "^7.0.0",
-    "protobufjs": "7.6.4",
+    "protobufjs": "7.6.6",
     "proxy-addr": "2.0.8",
-    "basic-ftp": "5.2.1"
+    "basic-ftp": "6.2.6",
+    "**/puppeteer-core/ws": "8.23.2",
+    "**/epub2/adm-zip": "0.6.1",
+    "**/@puppeteer/browsers/tar-fs": "3.1.4"
   }
 }

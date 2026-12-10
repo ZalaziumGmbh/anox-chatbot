@@ -257,6 +257,10 @@ const TRANSLATIONS = {
         max: "Maximal",
       },
     },
+    token_limit_reached:
+      "La réponse a atteint la limite maximale de tokens de sortie. Augmentez le nombre maximal de tokens de sortie autorisés pour le modèle afin de permettre des réponses plus longues.",
+    no_response: "Le modèle n'a pas pu répondre.",
+    agent_session_exited: "Vous avez mis fin à la session de l'agent.",
   },
   "vector-workspace": {
     identifier: "Identifiant de la base de données vectorielle",
@@ -878,6 +882,11 @@ const TRANSLATIONS = {
         model_type: "Type de modèle",
         default: "Par défaut",
         reasoning: "Raisonnement",
+        agent_api: "API de l'agent",
+        agent_api_tooltip:
+          "L'API utilisée pour les appels de l'agent. Conservez Chat Completions sauf si votre déploiement exige la Responses API (ex. : GPT-6 avec des outils). Tous les modèles et toutes les régions ne prennent pas en charge la Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           "Si votre déploiement utilise un modèle de raisonnement (o1, o1-mini, o3-mini, etc.), veuillez définir cette option sur « Raisonnement ». Sinon, vos requêtes de conversation pourraient échouer.",
       },
@@ -1093,10 +1102,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Documents",
       "data-connectors": "Connecteurs de données",
-      "desktop-only":
-        "Cette fonctionnalité n'est disponible que sur ordinateur de bureau.",
-      dismiss: "Fermer",
-      editing: "Modification",
     },
     directory: {
       "my-documents": "Mes documents",
@@ -1107,7 +1112,7 @@ const TRANSLATIONS = {
       "delete-confirmation":
         "Êtes-vous sûr de vouloir supprimer ces fichiers et dossiers ?\nCela supprimera les fichiers du système et les retirera automatiquement de tout espace de travail existant.\nCette action est irréversible.",
       "removing-message":
-        "Suppression de {{count}} documents et dossiers. Veuillez patienter.",
+        "Suppression de {{count}} documents et {{folderCount}} dossiers. Veuillez patienter.",
       "move-success": "{{count}} documents déplacés avec succès.",
       no_docs: "Aucun document",
       select_all: "Tout sélectionner",
@@ -1118,6 +1123,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} documents",
       "search-results_one": "{{count}} résultat",
       "search-results_other": "{{count}} résultats",
+      "in-workspace": "Dans le bureau",
+      "upload-files": "Télécharger des fichiers",
+      "add-link": "Ajouter un lien",
+      "selected-count_one": "{{count}} sélectionné",
+      "selected-count_other": "{{count}} sélectionné",
+      "move-to-folder": "Déplacer vers le dossier",
+      "ready-to-embed_one": "Fichier {{count}} prêt à être intégré",
+      "ready-to-embed_other": "Fichiers {{count}} prêts à être intégrés",
+      "add-to-queue": "Ajouter à la file d'attente",
+      staged: "Prêt à être intégré",
+      pinned: "Marqué",
+      watching: "Regarder",
+      pin: "Attacher à l'espace de travail",
+      unpin: "Retirer de l'espace de travail",
+      watch: "Soyez attentif aux changements.",
+      unwatch: "Arrêtez de surveiller les changements.",
+      "remove-from-workspace": "Retirer de l'espace de travail",
     },
     upload: {
       "processor-offline": "Processeur de documents hors ligne",
@@ -1159,7 +1181,7 @@ const TRANSLATIONS = {
       vault_location: "Emplacement du coffre",
       vault_description:
         "Sélectionnez le dossier racine de votre coffre Obsidian.",
-      selected_files: "fichiers sélectionnés",
+      selected_files: "{{count}} fichiers markdown trouvés",
       importing: "Importation...",
       import_vault: "Importer le coffre",
       processing_time:
@@ -1231,7 +1253,7 @@ const TRANSLATIONS = {
       search: "Rechercher des modèles",
       loading_workspace_settings:
         "Chargement des paramètres de l'espace de travail...",
-      available_models: "Modèles disponibles",
+      available_models: "Modèles disponibles pour {{provider}}",
       available_models_description:
         "Sélectionnez un modèle à utiliser pour cet espace de travail.",
       save: "Sauvegarder",
@@ -1290,6 +1312,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Soumettre tout",
       batch_next: "Suivant",
       answer_skipped: "[l'utilisateur a manqué]",
+      email: {
+        send_title: "Envoyer l'e-mail",
+        reply_title: "Envoyer la réponse",
+        draft_title: "Créer un brouillon",
+        draft_reply_title: "Créer un brouillon de réponse",
+        update_draft_title: "Mettre à jour le brouillon",
+        send_draft_title: "Envoyer le brouillon",
+        via_provider: "via {{provider}}",
+        to: "À :",
+        subject: "Objet :",
+        add_recipient: "Ajouter un destinataire",
+        remove_recipient: "Retirer {{email}}",
+        edit: "Modifier",
+        done: "Terminé",
+        deny: "Refuser",
+        sent_to: "À {{recipients}}",
+        sent: "Envoyé",
+        saved_to: "Brouillon enregistré · À {{recipients}}",
+        saved: "Brouillon enregistré",
+        attachment_one: "{{count}} pièce jointe",
+        attachment_other: "{{count}} pièces jointes",
+        not_sent_denied: "Non envoyé · l'agent a reçu l'ordre d'arrêter",
+        not_sent_timeout: "Non envoyé · aucune réponse à temps",
+        not_saved_denied: "Non enregistré · l'agent a reçu l'ordre d'arrêter",
+        not_saved_timeout: "Non enregistré · aucune réponse à temps",
+        show_preview: "Afficher l'e-mail",
+        hide_preview: "Masquer l'e-mail",
+      },
     },
     custom_skills: "Compétences spécifiques",
     agent_flows: "Flux des agents",
@@ -1368,11 +1418,11 @@ const TRANSLATIONS = {
     update_account: "Mettre à jour le compte",
     theme: "Thème",
     language: "Langue",
-    failed_upload: "Échec du téléchargement de l'image.",
+    failed_upload: "Échec du téléchargement de l'image : {{error}}",
     upload_success: "Image téléchargée avec succès.",
-    failed_remove: "Échec de la suppression de l'image.",
+    failed_remove: "Échec de la suppression de l'image : {{error}}",
     profile_updated: "Profil mis à jour avec succès.",
-    failed_update_user: "Échec de la mise à jour de l'utilisateur.",
+    failed_update_user: "Échec de la mise à jour de l'utilisateur : {{error}}",
     account: "Compte",
     support: "Support",
     signout: "Déconnexion",
@@ -1385,6 +1435,12 @@ const TRANSLATIONS = {
     branding: {
       title: "Personnalisation de la marque",
       description: "Personnalisez les éléments de marque de votre instance.",
+      tabs: {
+        identity: "Identité",
+        colors: "Couleurs",
+        sidebar: "Barre latérale",
+        browser: "Navigateur",
+      },
     },
     chat: {
       title: "Chat",
@@ -1464,6 +1520,37 @@ const TRANSLATIONS = {
         title: "Désactiver le défilement automatique",
         description:
           "Désactiver le défilement automatique vers la fin de la conversation lorsqu'un nouveau message est reçu.",
+      },
+      palette: {
+        title: "Palette de couleurs",
+        description:
+          "Choisissez une palette de couleurs. Elle s'applique au mode clair comme au mode sombre.",
+        enforced:
+          "Votre administrateur a défini la palette de couleurs pour cette instance.",
+        "default-badge": "Par défaut",
+      },
+      "instance-palettes": {
+        title: "Palettes de couleurs",
+        description:
+          "Cliquez sur une palette pour la définir comme la palette par défaut pour tous les utilisateurs de cette instance. Les palettes personnalisées comprennent une couleur principale, qui colore l'arrière-plan, la barre latérale et le contenu, ainsi qu'une couleur d'accent pour les boutons et les liens.",
+        new: "Nouvelle palette",
+        edit: "Modifier la palette",
+        delete: "Supprimer la palette",
+        name: "Nom de la palette",
+        "name-required": "Donnez un nom à la palette.",
+        colors: {
+          main: "Couleur principale",
+          accent: "Couleur d'accent",
+        },
+        "preview-note":
+          "Les modifications sont prévisualisées dans toute l'application et enregistrées lorsque vous cliquez sur « Terminé ».",
+        done: "Terminé",
+        cancel: "Annuler",
+        enforce: "Appliquer la palette par défaut",
+        "enforce-description":
+          "Tous les utilisateurs de cette instance utilisent la palette par défaut et ne peuvent pas la modifier.",
+        "save-failed":
+          "Impossible d'enregistrer les palettes de couleurs : {{error}}",
       },
     },
   },
@@ -1601,7 +1688,7 @@ const TRANSLATIONS = {
         submitting: "Publication...",
         prompt_label: "Prompt",
         prompt_description: "Le prompt exécuté par cette commande.",
-        prompt_placeholder: "Résumez le texte suivant : {{input}}",
+        prompt_placeholder: "Saisissez votre prompt ici...",
       },
     },
   },
@@ -1923,7 +2010,7 @@ const TRANSLATIONS = {
       "llm-section-label":
         "Règles LLM – évaluées par lots si aucune règle calculée ne correspond",
       "llm-rule-body":
-        'Correspondance avec "<desc>" puis redirection vers "<route>"{{route}}"</route>"',
+        'Correspondance avec <desc>"{{description}}"</desc> puis redirection vers <route>{{route}}</route>',
       "calculated-no-conditions":
         "Aucune condition – itinéraire vers <route>{{route}}</route>",
       "calculated-single-condition":

@@ -302,6 +302,10 @@ const TRANSLATIONS = {
         max: "Max",
       },
     },
+    token_limit_reached:
+      "Svaret uppnådde den maximala tillåtna token-gränsen. Öka modellens maximala antal tillåtna tokens för att möjliggöra längre svar.",
+    no_response: "Modellen kunde inte svara.",
+    agent_session_exited: "Du avslutade agentsessionen.",
   },
   "vector-workspace": {
     identifier: "Identifierare för vektordatabas",
@@ -845,6 +849,12 @@ const TRANSLATIONS = {
     branding: {
       title: "Varumärke och vitmärkning",
       description: "Vitmärka din AnythingLLM-instans med anpassad profilering.",
+      tabs: {
+        identity: "Identitet",
+        colors: "Färger",
+        sidebar: "Sidopanel",
+        browser: "Webbläsare",
+      },
     },
     chat: {
       title: "Chatt",
@@ -926,6 +936,36 @@ const TRANSLATIONS = {
         description:
           "Rendera HTML-svar i assistentens svar.\nDet kan ge avsevärt bättre återgivning, men kan också medföra säkerhetsrisker.",
       },
+      palette: {
+        title: "Färgpalett",
+        description:
+          "Välj en färgpalett. Den gäller både ljust och mörkt läge.",
+        enforced:
+          "Din administratör har ställt in färgpaletten för den här instansen.",
+        "default-badge": "Standard",
+      },
+      "instance-palettes": {
+        title: "Färgpaletter",
+        description:
+          "Klicka på en palett för att göra den standard för alla på denna instans. Anpassade paletter består av en huvudfärg, som ger en ton till bakgrunden, sidopanelen och innehållet, samt en accentfärg för knappar och länkar.",
+        new: "Ny palett",
+        edit: "Redigera palett",
+        delete: "Ta bort palett",
+        name: "Palettnamn",
+        "name-required": "Ge paletten ett namn.",
+        colors: {
+          main: "Huvudfärg",
+          accent: "Accentfärg",
+        },
+        "preview-note":
+          'Ändringar förhandsgranskas i hela appen och sparas när du klickar på "Klar".',
+        done: "Klar",
+        cancel: "Avbryt",
+        enforce: "Tillämpa standardpaletten",
+        "enforce-description":
+          "Alla på den här instansen använder standardpaletten och kan inte ändra den.",
+        "save-failed": "Misslyckades med att spara färgpaletter: {{error}}",
+      },
     },
   },
   api: {
@@ -983,6 +1023,11 @@ const TRANSLATIONS = {
           "Om distributionen använder en resonemangsmodell (o1, o1-mini, o3-mini med flera), ställ in detta till ”Resonemang”. Annars kan chattförfrågningarna misslyckas.",
         default: "Standard",
         reasoning: "Resonemang",
+        agent_api: "Agent-API",
+        agent_api_tooltip:
+          "API:et som används för agentanrop. Behåll Chat Completions om inte din distribution kräver Responses API (t.ex. GPT-6 med verktyg). Inte alla modeller eller regioner stöder Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
       },
     },
   },
@@ -1514,10 +1559,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Dokument",
       "data-connectors": "Datakopplingar",
-      "desktop-only":
-        "Det går endast att redigera dessa inställningar på en dator. Öppna denna sida på datorn för att fortsätta.",
-      dismiss: "Stäng",
-      editing: "Redigering",
     },
     directory: {
       "my-documents": "Mina dokument",
@@ -1539,6 +1580,23 @@ const TRANSLATIONS = {
       deselect_all: "Avmarkera alla",
       remove_selected: "Ta bort markerade",
       save_embed: "Spara och bädda in",
+      "in-workspace": "På arbetsplatsen",
+      "upload-files": "Ladda upp filer",
+      "add-link": "Lägg till länk",
+      "selected-count_one": "{{count}} valdes",
+      "selected-count_other": "{{count}} valdes",
+      "move-to-folder": "Flytta till mapp",
+      "ready-to-embed_one": "{{count}} filen är redo att inkluderas",
+      "ready-to-embed_other": "{{count}} filer redo att integreras",
+      "add-to-queue": "Lägg till i kö",
+      staged: "Klar att integrera",
+      pinned: "Markerad",
+      watching: "Att titta på",
+      pin: "Spara till arbetsyta",
+      unpin: "Ta bort från arbetsytan",
+      watch: "Var uppmärksam på förändringar",
+      unwatch: "Sluta att hålla utkik efter förändringar",
+      "remove-from-workspace": "Ta bort från arbetsytan",
     },
     upload: {
       "processor-offline": "Dokumentprocessorn är inte tillgänglig",
@@ -1683,6 +1741,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Skicka alla",
       batch_next: "Nästa",
       answer_skipped: "[användaren hoppade över]",
+      email: {
+        send_title: "Skicka e-post",
+        reply_title: "Skicka svar",
+        draft_title: "Skapa utkast",
+        draft_reply_title: "Skapa svarsutkast",
+        update_draft_title: "Uppdatera utkast",
+        send_draft_title: "Skicka utkast",
+        via_provider: "via {{provider}}",
+        to: "Till:",
+        subject: "Ämne:",
+        add_recipient: "Lägg till mottagare",
+        remove_recipient: "Ta bort {{email}}",
+        edit: "Redigera",
+        done: "Klar",
+        deny: "Neka",
+        sent_to: "Till {{recipients}}",
+        sent: "Skickat",
+        saved_to: "Utkast sparat · Till {{recipients}}",
+        saved: "Utkast sparat",
+        attachment_one: "{{count}} bilaga",
+        attachment_other: "{{count}} bilagor",
+        not_sent_denied: "Inte skickat · agenten ombads att sluta",
+        not_sent_timeout: "Inte skickat · inget svar i tid",
+        not_saved_denied: "Inte sparat · agenten ombads att sluta",
+        not_saved_timeout: "Inte sparat · inget svar i tid",
+        show_preview: "Visa e-post",
+        hide_preview: "Dölj e-post",
+      },
     },
     memories: {
       title: "Minnen",

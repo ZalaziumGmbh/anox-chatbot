@@ -293,6 +293,10 @@ const TRANSLATIONS = {
         max: "Maksimāla",
       },
     },
+    token_limit_reached:
+      "Atbildē tika sasniegts maksimālais izvades tokenu limits. Palieliniet modeļa maksimālo izvades tokenu skaitu, lai varētu saņemt garākas atbildes.",
+    no_response: "Modelis nespēja atbildēt.",
+    agent_session_exited: "Jūs beidzāt aģenta sesiju.",
   },
   "vector-workspace": {
     identifier: "Vektoru datubāzes identifikators",
@@ -791,7 +795,7 @@ const TRANSLATIONS = {
       "start-server": "Sākt MCP serveri",
       "delete-server": "Dzēst MCP serveri",
       "tool-count-warning":
-        "Šis MCP servers ir aktivizētas <b> instrumenti, kas izmantos kontekstu katrā sarunā.</b> Iespējams, ir labāk deaktivizēt nevēlamus instrumentus, lai saglabātu kontekstu.",
+        "Šim MCP serverim ir <b>aktivizēti instrumenti ({{count}})</b>, kas izmantos kontekstu katrā sarunā.<br />Apsveriet nevēlamo instrumentu deaktivizēšanu, lai taupītu kontekstu.",
       "startup-command": "Sākuma komanda",
       command: "Instrukcijas",
       arguments: "Pamatatpersonas",
@@ -852,6 +856,12 @@ const TRANSLATIONS = {
       title: "Zīmolrade un identitāte",
       description:
         "Pielāgojiet savu AnythingLLM instanci ar pielāgotu zīmolradi.",
+      tabs: {
+        identity: "Identitāte",
+        colors: "Krāsas",
+        sidebar: "Sānjosla",
+        browser: "Pārlūks",
+      },
     },
     chat: {
       title: "Saruna",
@@ -934,6 +944,36 @@ const TRANSLATIONS = {
         description:
           "Atstāviet automātisko skrološanu uz sarunas beigām, kad saņemts jauns sūtījums.",
       },
+      palette: {
+        title: "Krāsu palete",
+        description:
+          "Izvēlieties krāsu paleti. Tā attiecas gan uz gaišo, gan tumšo režīmu.",
+        enforced:
+          "Jūsu administrators ir iestatījis krāsu paleti šai instancei.",
+        "default-badge": "Pēc noklusējuma",
+      },
+      "instance-palettes": {
+        title: "Krāsu paletes",
+        description:
+          "Noklikšķiniet uz paletes, lai padarītu to par noklusējuma paleti visiem šīs instances lietotājiem. Pielāgotās paletes veido galvenā krāsa, kas iekrāso fonu, sānjoslu un saturu, un akcenta krāsa pogām un saitēm.",
+        new: "Jauna palete",
+        edit: "Rediģēt paleti",
+        delete: "Dzēst paleti",
+        name: "Paletes nosaukums",
+        "name-required": "Piešķiriet paletei nosaukumu.",
+        colors: {
+          main: "Galvenā krāsa",
+          accent: "Akcenta krāsa",
+        },
+        "preview-note":
+          'Izmaiņas tiek priekšskatītas visā lietotnē un tiek saglabātas, kad noklikšķināt uz "Gatavs".',
+        done: "Gatavs",
+        cancel: "Atcelt",
+        enforce: "Piemērot noklusējuma paleti",
+        "enforce-description":
+          "Visi šīs instances lietotāji izmanto noklusējuma paleti un nevar to mainīt.",
+        "save-failed": "Neizdevās saglabāt krāsu paletes: {{error}}",
+      },
     },
   },
   api: {
@@ -990,6 +1030,11 @@ const TRANSLATIONS = {
         model_type: "Modeļa veids",
         default: "Standarta",
         reasoning: "Pamatojums",
+        agent_api: "Aģenta API",
+        agent_api_tooltip:
+          "API, ko izmanto aģenta izsaukumiem. Atstājiet Chat Completions, ja vien jūsu izvietošanai nav nepieciešams Responses API (piem., GPT-6 ar rīkiem). Ne visi modeļi vai reģioni atbalsta Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'Ja jūsu lietojums izmanto loģiskā modelī (o1, o1-mini, o3-mini utt.), norādiet, ka tas ir "Loģisks". Citi gadījumā jūsu sarunu pieprasījumi var neizpildīties.',
       },
@@ -1217,10 +1262,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Dokumenti",
       "data-connectors": "Datu savienotāji",
-      "desktop-only":
-        "Šo iestatījumu rediģēšana ir pieejama tikai galddatora ierīcē. Lūdzu, piekļūstiet šai lapai savā galddatorā, lai turpinātu.",
-      dismiss: "Noraidīt",
-      editing: "Rediģēšana",
     },
     directory: {
       "my-documents": "Mani dokumenti",
@@ -1242,6 +1283,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} dokumenti",
       "search-results_one": "Rezultāts {{count}}",
       "search-results_other": "Rezultāti {{count}}",
+      "in-workspace": "Darba telpā",
+      "upload-files": "Augšupielādēt failus",
+      "add-link": "Ievietojiet saiti",
+      "selected-count_one": "{{count}} izvēlēts",
+      "selected-count_other": "{{count}} izvēlēts",
+      "move-to-folder": "Pārvietojiet uz folderu",
+      "ready-to-embed_one": "Faila {{count}} sagatavots, lai to ievietotu.",
+      "ready-to-embed_other": "Faili {{count}} ir gatavi ievietošanai",
+      "add-to-queue": "Pievienot rindai",
+      staged: "Sagatavs ievietošanai",
+      pinned: "Izceltā",
+      watching: "Skatīšanās",
+      pin: "Saglabāt darba zonā",
+      unpin: "Izvēlieties, kā atbrīvot darba vietu",
+      watch: "Aizliedziet izmaiņas",
+      unwatch: "pārtrauciet novērot",
+      "remove-from-workspace": "Noņem no darba zonas",
     },
     upload: {
       "processor-offline": "Dokumentu apstrādātājs nav pieejams",
@@ -1402,6 +1460,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Iesniedziet visus",
       batch_next: "Nākamais",
       answer_skipped: "[lietotājs nepiespēra]",
+      email: {
+        send_title: "Sūtīt e-pastu",
+        reply_title: "Sūtīt atbildi",
+        draft_title: "Izveidot melnrakstu",
+        draft_reply_title: "Izveidot atbildes melnrakstu",
+        update_draft_title: "Atjaunināt melnrakstu",
+        send_draft_title: "Sūtīt melnrakstu",
+        via_provider: "caur {{provider}}",
+        to: "Kam:",
+        subject: "Temats:",
+        add_recipient: "Pievienot adresātu",
+        remove_recipient: "Noņemt {{email}}",
+        edit: "Rediģēt",
+        done: "Gatavs",
+        deny: "Noraidīt",
+        sent_to: "Kam: {{recipients}}",
+        sent: "Nosūtīts",
+        saved_to: "Melnraksts saglabāts · Kam: {{recipients}}",
+        saved: "Melnraksts saglabāts",
+        attachment_one: "Pielikumi: {{count}}",
+        attachment_other: "Pielikumi: {{count}}",
+        not_sent_denied: "Nav nosūtīts · aģentam lika apstāties",
+        not_sent_timeout: "Nav nosūtīts · laikā nav atbildes",
+        not_saved_denied: "Nav saglabāts · aģentam lika apstāties",
+        not_saved_timeout: "Nav saglabāts · laikā nav atbildes",
+        show_preview: "Rādīt e-pastu",
+        hide_preview: "Slēpt e-pastu",
+      },
     },
     custom_skills: "Pielāgotas prasmes",
     agent_flows: "Aģentu plūsmas",

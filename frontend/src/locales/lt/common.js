@@ -300,6 +300,10 @@ const TRANSLATIONS = {
         max: "Maksimalios",
       },
     },
+    token_limit_reached:
+      "Atsakymas pasiekė maksimalų išvesties žetonų limitą. Padidinkite modelio maksimalų išvesties žetonų skaičių, kad būtų galimi ilgesni atsakymai.",
+    no_response: "Modelis nesugebėjo atsakyti.",
+    agent_session_exited: "Jūs baigėte agento seansą.",
   },
   "vector-workspace": {
     identifier: "Vektorių duomenų bazės identifikatorius",
@@ -855,6 +859,12 @@ const TRANSLATIONS = {
       title: "Prekės ženklas",
       description:
         "Pritaikykite savo AnythingLLM instanciją naudodami savo prekės ženklą.",
+      tabs: {
+        identity: "Identitetas",
+        colors: "Spalvos",
+        sidebar: "Šoninė juosta",
+        browser: "Naršyklė",
+      },
     },
     chat: {
       title: "Pokalbiai",
@@ -937,6 +947,36 @@ const TRANSLATIONS = {
         description:
           "Išjunkite automatinį skryptą į apačią, kai gaunamos naujos žinios.",
       },
+      palette: {
+        title: "Spalvų paleta",
+        description:
+          "Pasirinkite spalvų paletę. Ji tinka tiek šviesiam, tiek tamsiam režimui.",
+        enforced:
+          "Jūsų administratorius nustatė šios instancijos spalvų paletę.",
+        "default-badge": "Numatytasis",
+      },
+      "instance-palettes": {
+        title: "Spalvų paletės",
+        description:
+          "Spustelėkite paletę, kad ji taptų numatytąja visiems šios instancijos naudotojams. Pasirinktines paletes sudaro pagrindinė spalva, kuria nuspalvinamas fonas, šoninė juosta ir turinys, ir akcento spalva mygtukams bei nuorodoms.",
+        new: "Nauja spalvų paleta",
+        edit: "Redaguoti paletę",
+        delete: "Ištrinti paletę",
+        name: "Paletės pavadinimas",
+        "name-required": "Pavadinkite paletę.",
+        colors: {
+          main: "Pagrindinė spalva",
+          accent: "Akcento spalva",
+        },
+        "preview-note":
+          "Pakeitimai peržiūrimi visoje programoje ir išsaugomi spustelėjus „Atlikta“.",
+        done: "Atlikta",
+        cancel: "Atšaukti",
+        enforce: "Taikyti numatytąją paletę",
+        "enforce-description":
+          "Visi šios instancijos naudotojai naudoja numatytąją paletę ir negali jos pakeisti.",
+        "save-failed": "Nepavyko išsaugoti spalvų palečių: {{error}}",
+      },
     },
   },
   api: {
@@ -994,6 +1034,11 @@ const TRANSLATIONS = {
           "Jei jūsų diegimas naudoja mąstymo modelį (o1, o1-mini, o3-mini ir kt.), nustatykite „Reasoning“. Priešingu atveju jūsų užklausos gali nepavykti.",
         default: "Numatytasis",
         reasoning: "Mąstymo (Reasoning)",
+        agent_api: "Agento API",
+        agent_api_tooltip:
+          "API, naudojama agento užklausoms. Palikite Chat Completions, nebent jūsų diegimui reikia Responses API (pvz., GPT-6 su įrankiais). Ne visi modeliai ar regionai palaiko Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
       },
     },
   },
@@ -1241,10 +1286,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Dokumentai",
       "data-connectors": "Duomenų jungtys",
-      "desktop-only":
-        "Šių nustatymų keitimas galimas tik kompiuteryje. Norėdami tęsti, prisijunkite prie šio puslapio per savo kompiuterį.",
-      dismiss: "Uždaryti",
-      editing: "Redaguojama",
     },
     directory: {
       "my-documents": "Mano dokumentai",
@@ -1266,6 +1307,23 @@ const TRANSLATIONS = {
       save_embed: "Išsaugoti ir kurti vektorius",
       "search-results_one": "{{count}} rezultatas",
       "search-results_other": "{{count}} rezultatai",
+      "in-workspace": "Darbo zonoje",
+      "upload-files": "Įkelti failus",
+      "add-link": "Įtraukti nuorodą",
+      "selected-count_one": "{{count}} pasirinkta",
+      "selected-count_other": "{{count}} pasirinkta",
+      "move-to-folder": "Perkelkite į katalogą",
+      "ready-to-embed_one": "Failas {{count}} yra pasiruošęs įdiegti.",
+      "ready-to-embed_other": "Failai {{count}} pasiruošę įdiegti",
+      "add-to-queue": "Pridėti į eilę",
+      staged: "Pasirinkite įdiegimo variantą",
+      pinned: "Įtrauktas į viršinį pavadinimą",
+      watching: "Žiūrėti",
+      pin: "Įterpti į darbo srę",
+      unpin: "Ištrink iš darbo vietos",
+      watch: "Budkite dėmesingi pokyčiams",
+      unwatch: "Nutraukite stebėjimą",
+      "remove-from-workspace": "Pašalinti iš darbo vietos",
     },
     upload: {
       "processor-offline": "Dokumentų procesorius nepasiekiamas",
@@ -1421,6 +1479,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Siųst viską",
       batch_next: "Toliau",
       answer_skipped: "[naudotojas praleido]",
+      email: {
+        send_title: "Siųsti el. laišką",
+        reply_title: "Siųsti atsakymą",
+        draft_title: "Sukurti juodraštį",
+        draft_reply_title: "Sukurti atsakymo juodraštį",
+        update_draft_title: "Atnaujinti juodraštį",
+        send_draft_title: "Siųsti juodraštį",
+        via_provider: "per {{provider}}",
+        to: "Kam:",
+        subject: "Tema:",
+        add_recipient: "Pridėti gavėją",
+        remove_recipient: "Pašalinti {{email}}",
+        edit: "Redaguoti",
+        done: "Atlikta",
+        deny: "Atmesti",
+        sent_to: "Kam: {{recipients}}",
+        sent: "Išsiųsta",
+        saved_to: "Juodraštis išsaugotas · Kam: {{recipients}}",
+        saved: "Juodraštis išsaugotas",
+        attachment_one: "Priedai: {{count}}",
+        attachment_other: "Priedai: {{count}}",
+        not_sent_denied: "Neišsiųsta · agentui liepta sustoti",
+        not_sent_timeout: "Neišsiųsta · laiku negautas atsakymas",
+        not_saved_denied: "Neišsaugota · agentui liepta sustoti",
+        not_saved_timeout: "Neišsaugota · laiku negautas atsakymas",
+        show_preview: "Rodyti laišką",
+        hide_preview: "Slėpti laišką",
+      },
     },
     custom_skills: "Individualūs įgūdžiai",
     agent_flows: "Agentų srautai",
@@ -1902,7 +1988,7 @@ const TRANSLATIONS = {
       "calculated-no-conditions":
         "Nėra sąlygų – maršrutas į <route>{{route}}</route>",
       "calculated-single-condition":
-        "Jei <prop> yra {{property}} ir </prop>, o {{comparator}} yra <val> ir {{value}}, o </val> yra, tada kelias yra į <route> ir {{route}}",
+        'Jei <prop>{{property}}</prop> {{comparator}} <val>"{{value}}"</val>, nukreipti į <route>{{route}}</route>',
       "calculated-multi-condition":
         "Jei {{quantifier}} yra <cond> ir {{conditions}} yra </cond>, tuomet keliauti į <route> ir {{route}} yra </route>",
       "comparator-contains": "apima",

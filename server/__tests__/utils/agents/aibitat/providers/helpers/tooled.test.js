@@ -5,6 +5,9 @@ const {
   temperatureParam,
   serviceTierParam,
 } = require("../../../../../../utils/agents/aibitat/providers/helpers/tooled.js");
+const {
+  rechart,
+} = require("../../../../../../utils/agents/aibitat/plugins/rechart.js");
 
 describe("formatMessagesForTools attachment content (native tool path)", () => {
   it("sends audio attachments as input_audio and keeps images as image_url", () => {
@@ -284,5 +287,108 @@ describe("service_tier forwarding from the tooled serviceTier option", () => {
       provider: {},
     });
     expect(streamed.create.mock.calls[0][0]).not.toHaveProperty("service_tier");
+  });
+});
+
+describe("required parameters of bundled plugins", () => {
+  it("tooledComplete sends create-chart's required list in the tool schema", async () => {
+    const functions = [];
+    rechart.plugin.call(rechart).setup({
+      function: (definition) => functions.push(definition),
+    });
+
+    const create = jest.fn(async () => ({
+      choices: [{ message: { role: "assistant", content: "ok" } }],
+      usage: null,
+    }));
+    await tooledComplete(
+      { chat: { completions: { create } } },
+      "m",
+      [{ role: "user", content: "chart this" }],
+      functions,
+      () => 0,
+      { provider: {} }
+    );
+
+    const [tool] = create.mock.calls[0][0].tools;
+    expect(tool.function.name).toBe("create-chart");
+    expect(tool.function.parameters.required).toEqual([
+      "type",
+      "title",
+      "dataset",
+    ]);
+  });
+});
+
+describe("tooledComplete tool call arguments", () => {
+  function fakeClient(args) {
+    const create = jest.fn(async () => ({
+      choices: [
+        {
+          message: {
+            role: "assistant",
+            content: null,
+            tool_calls: [
+              {
+                id: "call_1",
+                type: "function",
+                function: { name: "get-time", arguments: args },
+              },
+            ],
+          },
+        },
+      ],
+      usage: null,
+    }));
+    return { chat: { completions: { create } } };
+  }
+
+  it.each([
+    ["empty", ""],
+    ["whitespace", " \n"],
+    ["null", null],
+    ["missing", undefined],
+  ])("treats %s arguments of a zero-arg tool as {}", async (_label, args) => {
+    const result = await tooledComplete(
+      fakeClient(args),
+      "m",
+      [{ role: "user", content: "what time is it" }],
+      [],
+      () => 0,
+      { provider: {} }
+    );
+    expect(result.retryWithError).toBeUndefined();
+    expect(result.functionCall).toEqual({
+      id: "call_1",
+      name: "get-time",
+      arguments: {},
+    });
+  });
+
+  it("parses JSON arguments", async () => {
+    const result = await tooledComplete(
+      fakeClient('{"tz":"UTC"}'),
+      "m",
+      [{ role: "user", content: "what time is it" }],
+      [],
+      () => 0,
+      { provider: {} }
+    );
+    expect(result.functionCall.arguments).toEqual({ tz: "UTC" });
+  });
+
+  it("still asks the model to retry on unparseable arguments", async () => {
+    const result = await tooledComplete(
+      fakeClient("not json"),
+      "m",
+      [{ role: "user", content: "what time is it" }],
+      [],
+      () => 0,
+      { provider: {} }
+    );
+    expect(result.functionCall).toBeUndefined();
+    expect(result.retryWithError.content).toBe(
+      "Failed to parse tool call arguments as JSON. Raw arguments: not json"
+    );
   });
 });

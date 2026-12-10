@@ -29,7 +29,7 @@ class OpenAiLLM {
       apiKey: process.env.OPEN_AI_KEY,
     });
     this.model =
-      modelPreference || process.env.OPEN_MODEL_PREF || "gpt-4.1-nano";
+      modelPreference || process.env.OPEN_MODEL_PREF || "gpt-5.6-luna";
     this.limits = {
       history: this.promptWindowLimit() * 0.15,
       system: this.promptWindowLimit() * 0.15,
@@ -295,7 +295,12 @@ class OpenAiLLM {
               if (!hasUsageMetrics) usage.completion_tokens++;
               writeText(token);
             }
-          } else if (chunk.type === "response.completed") {
+          } else if (
+            chunk.type === "response.completed" ||
+            // Sent instead of `response.completed` when generation stops early,
+            // e.g. `incomplete_details.reason === "max_output_tokens"`.
+            chunk.type === "response.incomplete"
+          ) {
             closeReasoning();
             const { response: res } = chunk;
             if (res.hasOwnProperty("usage") && !!res.usage) {

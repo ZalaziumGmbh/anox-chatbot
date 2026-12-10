@@ -141,6 +141,22 @@ describe("validateCSVData", () => {
 });
 
 describe("detectDelimiter", () => {
+  test("ignores delimiters inside quoted fields when parsing XLSX input", () => {
+    const csv = '"City, State, Country";Postal Code\n"Portland, OR, US";97201';
+    const delimiter = detectDelimiter(csv);
+
+    expect(delimiter).toBe(";");
+    expect(parseCSV(csv, delimiter)).toEqual([
+      ["City, State, Country", "Postal Code"],
+      ["Portland, OR, US", "97201"],
+    ]);
+  });
+
+  test("scans the entire first record when a quoted field spans lines", () => {
+    const csv = '"Say ""hello, there""\r\nagain"|Status\r\nx,y,z';
+    expect(detectDelimiter(csv)).toBe("|");
+  });
+
   test.each([
     ["a,b,c\n1,2,3", ","],
     ["a;b;c\n1;2;3", ";"],
@@ -186,6 +202,8 @@ describe("inferCellType", () => {
     ["¥1,000", 1000],
     ["50%", 0.5],
     ["12.5%", 0.125],
+    ["123456789012345", 123456789012345],
+    ["$ 123,456,789,012,345", 123456789012345],
   ])("converts %j to the number %j", (input, expected) => {
     expect(inferCellType(input)).toBe(expected);
   });
@@ -200,6 +218,11 @@ describe("inferCellType", () => {
     "€1.234,56",
     "₹1,23,456",
     "$1.2.3",
+    "4111111111111111",
+    "12345678901234567890",
+    "1,234,567,890,123,456",
+    "$1234567890123456",
+    "-9007199254740993",
     "$192.168.1.10",
     "$1,23",
     "-$5",

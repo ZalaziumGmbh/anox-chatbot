@@ -257,6 +257,10 @@ const TRANSLATIONS = {
         max: "أقصى",
       },
     },
+    token_limit_reached:
+      "وصلت الاستجابة إلى الحد الأقصى لعدد الرموز، لذا يجب زيادة الحد الأقصى لعدد الرموز التي يمكن للنموذج إنتاجها للسماح بإنتاج استجابات أطول.",
+    no_response: "فشل النموذج في الرد.",
+    agent_session_exited: "لقد أنهيت جلسة الوكيل.",
   },
   "vector-workspace": {
     identifier: "معرف قاعدة بيانات المتجهة",
@@ -743,7 +747,7 @@ const TRANSLATIONS = {
       "start-server": "ابدأ خادم MCP",
       "delete-server": "حذف خادم MCP",
       "tool-count-warning":
-        "يحتوي هذا خادم MCP على <b> أدوات مُفعّلة</b> والتي ستستهلك السياق في كل محادثة. <br /> ضع في اعتبارك تعطيل الأدوات غير المرغوب فيها لتوفير السياق.",
+        "يحتوي خادم MCP هذا على <b>أدوات مُفعّلة ({{count}})</b> ستستهلك السياق في كل محادثة.<br />ضع في اعتبارك تعطيل الأدوات غير المرغوب فيها لتوفير السياق.",
       "startup-command": "أمر البدء",
       command: "الأمر",
       arguments: "حجج",
@@ -849,6 +853,11 @@ const TRANSLATIONS = {
         model_type: "نوع النموذج",
         default: "افتراضي",
         reasoning: "المنطق",
+        agent_api: "واجهة برمجة الوكيل",
+        agent_api_tooltip:
+          "واجهة البرمجة المستخدمة لاستدعاءات الوكيل. أبقِ Chat Completions ما لم يتطلب نشرك Responses API (مثل GPT-6 مع الأدوات). لا تدعم جميع النماذج أو المناطق Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'إذا كان نظامك يعتمد على نموذج استدلال (مثل o1، o1-mini، o3-mini، إلخ)، فيرجى تعيين هذا الخيار على "الاستدلال". وإلا، فقد تفشل طلبات الدردشة الخاصة بك.',
       },
@@ -1062,10 +1071,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "وثائق",
       "data-connectors": "وصلات البيانات",
-      "desktop-only":
-        "تتوفر هذه الإعدادات فقط على جهاز كمبيوتر مكتبي. يرجى الوصول إلى هذه الصفحة على جهاز الكمبيوتر الخاص بك لمواصلة العمل.",
-      dismiss: "ارفض",
-      editing: "تحرير",
     },
     directory: {
       "my-documents": "وثائقي",
@@ -1087,6 +1092,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} المستندات",
       "search-results_one": "النتيجة {{count}}",
       "search-results_other": "نتائج {{count}}",
+      "in-workspace": "في مساحة العمل",
+      "upload-files": "تحميل الملفات",
+      "add-link": "أضف الرابط",
+      "selected-count_one": "تم اختيار {{count}}",
+      "selected-count_other": "تم اختيار {{count}}",
+      "move-to-folder": "انتقل إلى المجلد",
+      "ready-to-embed_one": "الملف {{count}} جاهز للدمج.",
+      "ready-to-embed_other": "ملفات {{count}} جاهزة للإدراج",
+      "add-to-queue": "أضف إلى قائمة الانتظار",
+      staged: "جاهز للإدراج",
+      pinned: "تم تثبيته",
+      watching: "مشاهدة",
+      pin: "حدد عنصرًا في مساحة العمل",
+      unpin: "إزالة من مساحة العمل",
+      watch: "انتبه للتغييرات",
+      unwatch: "توقف عن البحث عن التغييرات.",
+      "remove-from-workspace": "إزالة من منطقة العمل",
     },
     upload: {
       "processor-offline": "غير متاح",
@@ -1249,6 +1271,34 @@ const TRANSLATIONS = {
       batch_submit_all: "إرسال الكل",
       batch_next: "التالي",
       answer_skipped: "[تم تخطي المستخدم]",
+      email: {
+        send_title: "إرسال بريد إلكتروني",
+        reply_title: "إرسال الرد",
+        draft_title: "إنشاء مسودة",
+        draft_reply_title: "إنشاء مسودة رد",
+        update_draft_title: "تحديث المسودة",
+        send_draft_title: "إرسال المسودة",
+        via_provider: "عبر {{provider}}",
+        to: "إلى:",
+        subject: "الموضوع:",
+        add_recipient: "إضافة مستلم",
+        remove_recipient: "إزالة {{email}}",
+        edit: "تعديل",
+        done: "تم",
+        deny: "رفض",
+        sent_to: "إلى {{recipients}}",
+        sent: "تم الإرسال",
+        saved_to: "تم حفظ المسودة · إلى {{recipients}}",
+        saved: "تم حفظ المسودة",
+        attachment_one: "المرفقات: {{count}}",
+        attachment_other: "المرفقات: {{count}}",
+        not_sent_denied: "لم يُرسل · طُلب من الوكيل التوقف",
+        not_sent_timeout: "لم يُرسل · لم يتم الرد في الوقت المحدد",
+        not_saved_denied: "لم يُحفظ · طُلب من الوكيل التوقف",
+        not_saved_timeout: "لم يُحفظ · لم يتم الرد في الوقت المحدد",
+        show_preview: "عرض البريد",
+        hide_preview: "إخفاء البريد",
+      },
     },
     custom_skills: "المهارات المخصصة",
     agent_flows: "تدفقات الوكلاء",
@@ -1341,6 +1391,12 @@ const TRANSLATIONS = {
       title: "التسويق بالعلامة التجارية ووضع العلامات التجارية",
       description:
         "قم بتخصيص نسخة AnythingLLM الخاصة بك باستخدام العلامات التجارية الخاصة بك.",
+      tabs: {
+        identity: "الهوية",
+        colors: "الألوان",
+        sidebar: "شريط جانبي",
+        browser: "متصفح الويب",
+      },
     },
     chat: {
       title: "دردشة",
@@ -1417,6 +1473,35 @@ const TRANSLATIONS = {
         title: "تعطيل التمرير التلقائي",
         description:
           "تعطيل التمرير التلقائي إلى أسفل نافذة الدردشة عند استلام رسائل جديدة.",
+      },
+      palette: {
+        title: "مجموعة الألوان",
+        description:
+          "اختر مجموعة ألوان. وهي مناسبة لكل من الوضع الفاتح والوضع الداكن.",
+        enforced: "حدد المسؤول لوحة الألوان لهذا المثيل.",
+        "default-badge": "افتراضي",
+      },
+      "instance-palettes": {
+        title: "مجموعات الألوان",
+        description:
+          "انقر على لوحة الألوان لتكون هي الافتراضية للجميع في هذه النسخة. لوحات الألوان المخصصة تتكون من لون أساسي، والذي يلون الخلفية، الشريط الجانبي، والمحتوى، بالإضافة إلى لون مميز للأزرار والروابط.",
+        new: "لوحة ألوان جديدة",
+        edit: "تعديل لوحة الألوان",
+        delete: "حذف لوحة الألوان",
+        name: "اسم لوحة الألوان",
+        "name-required": "أعطِ لوحة الألوان اسمًا.",
+        colors: {
+          main: "اللون الأساسي",
+          accent: "لون التمييز",
+        },
+        "preview-note":
+          'عرض التغييرات في جميع أنحاء التطبيق، ويتم حفظها عند النقر على "تم".',
+        done: "تم",
+        cancel: "إلغاء",
+        enforce: "فرض لوحة الألوان الافتراضية",
+        "enforce-description":
+          "يستخدم الجميع في هذا المثيل لوحة الألوان الافتراضية ولا يمكنهم تغييرها.",
+        "save-failed": "فشل حفظ مجموعات الألوان: {{error}}",
       },
     },
   },
@@ -1872,7 +1957,7 @@ const TRANSLATIONS = {
       "calculated-single-condition":
         'إذا كانت <prop>{{property}}</prop> {{comparator}} <val>"{{value}}"</val>، فقم بتوجيهها إلى <route>{{route}}</route>',
       "calculated-multi-condition":
-        "إذا كان {{quantifier}} من <cond>، فإن المسار يجب أن يكون إلى <route>، {{route}}، </route>",
+        "إذا تحقق {{quantifier}} من <cond>{{conditions}}</cond>، فقم بتوجيهها إلى <route>{{route}}</route>",
       "comparator-contains": "يحتوي على",
       "comparator-matches": "المباريات",
       "comparator-between": "بين",

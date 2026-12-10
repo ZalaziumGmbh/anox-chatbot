@@ -258,6 +258,10 @@ const TRANSLATIONS = {
         max: "حداکثر",
       },
     },
+    token_limit_reached:
+      "پاسخ به حداکثر تعداد توکن‌های خروجی رسیده است. برای امکان تولید پاسخ‌های طولانی‌تر، حداکثر تعداد توکن‌های خروجی مدل را افزایش دهید.",
+    no_response: "مدل نتوانست پاسخ دهد.",
+    agent_session_exited: "شما جلسه عامل را پایان دادید.",
   },
   "vector-workspace": {
     identifier: "شناسه پایگاه داده برداری",
@@ -848,6 +852,11 @@ const TRANSLATIONS = {
         model_type: "نوع مدل",
         default: "پیش‌فرض",
         reasoning: "استدلال",
+        agent_api: "API عامل",
+        agent_api_tooltip:
+          "API مورد استفاده برای فراخوانی‌های عامل. Chat Completions را نگه دارید مگر اینکه استقرار شما به Responses API نیاز داشته باشد (مثلاً GPT-6 با ابزارها). همه مدل‌ها یا مناطق از Responses API پشتیبانی نمی‌کنند.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'اگر سیستم شما از یک مدل استدلال (مانند o1، o1-mini، o3-mini و غیره) استفاده می‌کند، این گزینه را روی "استدلال" تنظیم کنید. در غیر این صورت، درخواست‌های چت شما ممکن است با شکست مواجه شوند.',
       },
@@ -1063,10 +1072,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "اسناد",
       "data-connectors": "اتصال‌دهنده‌ها",
-      "desktop-only":
-        "تغییر این تنظیمات تنها در دستگاه‌های دسکتاپ در دسترس است. لطفاً برای ادامه، این صفحه را در دستگاه دسکتاپ خود باز کنید.",
-      dismiss: "<",
-      editing: "ویرایش",
     },
     directory: {
       "my-documents": "اسناد من",
@@ -1088,6 +1093,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} اسناد",
       "search-results_one": "{{count}} نتیجه",
       "search-results_other": "نتایج {{count}}",
+      "in-workspace": "در محیط کار",
+      "upload-files": "بارگذاری فایل‌ها",
+      "add-link": "اضافه کردن لینک",
+      "selected-count_one": "{{count}} انتخاب شد",
+      "selected-count_other": "{{count}} انتخاب شد",
+      "move-to-folder": "انتقال به پوشه",
+      "ready-to-embed_one": "فایل {{count}} آماده برای قرار دادن",
+      "ready-to-embed_other": "فایل‌های {{count}} آماده برای درج",
+      "add-to-queue": "اضافه به صف",
+      staged: "آماده برای ادغام/قرار دادن",
+      pinned: "فیکس شده / برجسته شده",
+      watching: "تماشای",
+      pin: "اضافه کردن به فضای کاری",
+      unpin: "حذف از فضای کاری",
+      watch: "به تغییرات توجه کنید.",
+      unwatch: "متوقف شوید و منتظر تغییرات نباشید.",
+      "remove-from-workspace": "حذف از فضای کاری",
     },
     upload: {
       "processor-offline":
@@ -1255,6 +1277,34 @@ const TRANSLATIONS = {
       batch_submit_all: "ارسال همه",
       batch_next: "بعد",
       answer_skipped: "[کاربر این گزینه را رد کرد]",
+      email: {
+        send_title: "ارسال ایمیل",
+        reply_title: "ارسال پاسخ",
+        draft_title: "ایجاد پیش‌نویس",
+        draft_reply_title: "ایجاد پیش‌نویس پاسخ",
+        update_draft_title: "به‌روزرسانی پیش‌نویس",
+        send_draft_title: "ارسال پیش‌نویس",
+        via_provider: "از طریق {{provider}}",
+        to: "به:",
+        subject: "موضوع:",
+        add_recipient: "افزودن گیرنده",
+        remove_recipient: "حذف {{email}}",
+        edit: "ویرایش",
+        done: "انجام شد",
+        deny: "رد",
+        sent_to: "به {{recipients}}",
+        sent: "ارسال شد",
+        saved_to: "پیش‌نویس ذخیره شد · به {{recipients}}",
+        saved: "پیش‌نویس ذخیره شد",
+        attachment_one: "{{count}} پیوست",
+        attachment_other: "{{count}} پیوست",
+        not_sent_denied: "ارسال نشد · به عامل گفته شد متوقف شود",
+        not_sent_timeout: "ارسال نشد · پاسخی به‌موقع دریافت نشد",
+        not_saved_denied: "ذخیره نشد · به عامل گفته شد متوقف شود",
+        not_saved_timeout: "ذخیره نشد · پاسخی به‌موقع دریافت نشد",
+        show_preview: "نمایش ایمیل",
+        hide_preview: "پنهان کردن ایمیل",
+      },
     },
     custom_skills: "مهارت‌های تخصصی",
     agent_flows: "جریان‌های نمایندگی",
@@ -1348,6 +1398,12 @@ const TRANSLATIONS = {
       title: "برندسازی و ارائه خدمات با برچسب سفید",
       description:
         "با استفاده از برندسازی سفارشی، نمونه‌ی AnythingLLM خود را با برچسب سفید (White-label) ارائه دهید.",
+      tabs: {
+        identity: "هویت",
+        colors: "رنگ‌ها",
+        sidebar: "نوار کناری",
+        browser: "مرورگر",
+      },
     },
     chat: {
       title: "چت",
@@ -1426,6 +1482,35 @@ const TRANSLATIONS = {
         title: "غیرفعال کردن خودکار شدن اسکرول",
         description:
           "غیرفعال کردن خودکار شدن اسکرول به انتهای چت هنگام دریافت پیام‌های جدید.",
+      },
+      palette: {
+        title: "پالت رنگ",
+        description:
+          "یک پالت رنگی انتخاب کنید. این موضوع برای هر دو حالت روشن و تاریک اعمال می‌شود.",
+        enforced: "مدیر سیستم، پالت رنگی را برای این نمونه تنظیم کرده است.",
+        "default-badge": "پیش‌فرض",
+      },
+      "instance-palettes": {
+        title: "پالت‌های رنگ",
+        description:
+          "برای تعیین این پالت به عنوان پالت پیش‌فرض برای همه در این نمونه، روی یک پالت کلیک کنید. پالت‌های سفارشی شامل یک رنگ اصلی هستند که پس‌زمینه، نوار کناری و محتوا را رنگ‌آمیزی می‌کند، و همچنین یک رنگ برجسته برای دکمه‌ها و لینک‌ها است.",
+        new: "پالت رنگ جدید",
+        edit: "ویرایش پالت",
+        delete: "حذف پالت",
+        name: "نام پالت",
+        "name-required": "یک نام برای این پالت انتخاب کنید.",
+        colors: {
+          main: "رنگ اصلی",
+          accent: "رنگ تأکیدی",
+        },
+        "preview-note":
+          "تغییرات در کل برنامه پیش‌نمایش داده می‌شوند و با کلیک روی «انجام شد» ذخیره می‌شوند.",
+        done: "انجام شد",
+        cancel: "لغو",
+        enforce: "اجرای پالت پیش‌فرض",
+        "enforce-description":
+          "همه در این نمونه از پالت پیش‌فرض استفاده می‌کنند و نمی‌توانند آن را تغییر دهند.",
+        "save-failed": "ذخیره پالت‌های رنگ ناموفق بود: {{error}}",
       },
     },
   },
@@ -1886,9 +1971,9 @@ const TRANSLATIONS = {
       "calculated-no-conditions":
         "بدون هیچ شرط – مسیر به سمت <route>{{route}}</route>",
       "calculated-single-condition":
-        'اگر <prop>، {{property}}، </prop>، {{comparator}}، <val>، "{{value}}"، </val> باشد، مسیر را به <route>، {{route}}، </route> تعیین کنید.',
+        'اگر <prop>{{property}}</prop> {{comparator}} <val>"{{value}}"</val> باشد، مسیر را به <route>{{route}}</route> تغییر دهید.',
       "calculated-multi-condition":
-        "اگر {{quantifier}} از نوع <cond> باشد، مسیر را به <route>{{route}}</route> تغییر دهید.",
+        "اگر {{quantifier}} از <cond>{{conditions}}</cond> برقرار باشد، مسیر را به <route>{{route}}</route> تغییر دهید.",
       "comparator-contains": "شامل",
       "comparator-matches": "مسابقات",
       "comparator-between": "بین",

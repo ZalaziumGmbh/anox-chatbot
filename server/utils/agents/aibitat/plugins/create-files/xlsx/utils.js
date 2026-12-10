@@ -109,14 +109,27 @@ function validateCSVData(data) {
  * @returns {string} Detected delimiter (comma, semicolon, tab, or pipe)
  */
 function detectDelimiter(csvString) {
-  const firstLine = csvString.split(/\r?\n/)[0] || "";
-  const delimiters = [",", ";", "\t", "|"];
+  const counts = new Map([
+    [",", 0],
+    [";", 0],
+    ["\t", 0],
+    ["|", 0],
+  ]);
+  let inQuotes = false;
+
+  for (const char of csvString) {
+    if (char === '"') {
+      inQuotes = !inQuotes;
+      continue;
+    }
+    if (inQuotes) continue;
+    if (char === "\n" || char === "\r") break;
+    if (counts.has(char)) counts.set(char, counts.get(char) + 1);
+  }
+
   let bestDelimiter = ",";
   let maxCount = 0;
-
-  for (const delimiter of delimiters) {
-    const count = (firstLine.match(new RegExp(`\\${delimiter}`, "g")) || [])
-      .length;
+  for (const [delimiter, count] of counts) {
     if (count > maxCount) {
       maxCount = count;
       bestDelimiter = delimiter;
@@ -124,6 +137,18 @@ function detectDelimiter(csvString) {
   }
 
   return bestDelimiter;
+}
+
+/**
+ * Excel stores numbers as IEEE-754 doubles, which only keep about 15
+ * significant digits. A longer digit string (a card number, an account or
+ * tracking ID) would be silently rounded if converted, so it stays as text.
+ * @param {string} numericText - A numeric string, possibly signed or with a decimal point.
+ * @returns {boolean} True if the value has at most 15 significant digits.
+ */
+function fitsInDouble(numericText) {
+  const digits = numericText.replace(/[^0-9]/g, "").replace(/^0+/, "");
+  return digits.length <= 15;
 }
 
 /**
@@ -143,6 +168,7 @@ function inferCellType(value) {
   if (lowerTrimmed === "false") return false;
 
   if (/^-?\d+(\.\d+)?$/.test(trimmed)) {
+    if (!fitsInDouble(trimmed)) return value;
     const num = parseFloat(trimmed);
     if (!isNaN(num) && isFinite(num)) {
       return num;
@@ -150,6 +176,7 @@ function inferCellType(value) {
   }
 
   if (/^-?\d{1,3}(,\d{3})*(\.\d+)?$/.test(trimmed)) {
+    if (!fitsInDouble(trimmed)) return value;
     const num = parseFloat(trimmed.replace(/,/g, ""));
     if (!isNaN(num) && isFinite(num)) {
       return num;
@@ -160,6 +187,7 @@ function inferCellType(value) {
     /^[$€£¥₹]\s*(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)$/
   );
   if (currencyMatch) {
+    if (!fitsInDouble(currencyMatch[1])) return value;
     const num = parseFloat(currencyMatch[1].replace(/,/g, ""));
     if (!isNaN(num) && isFinite(num)) {
       return num;

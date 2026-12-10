@@ -293,6 +293,10 @@ const TRANSLATIONS = {
         max: "Máximo",
       },
     },
+    token_limit_reached:
+      "A resposta atingiu o limite máximo de tokens de saída. Aumente o limite máximo de tokens de saída do modelo para permitir respostas mais longas.",
+    no_response: "O modelo não conseguiu responder.",
+    agent_session_exited: "Você encerrou a sessão do agente.",
   },
   "vector-workspace": {
     identifier: "Identificador do banco de dados",
@@ -858,6 +862,12 @@ const TRANSLATIONS = {
     branding: {
       title: "Marca & Etiqueta Branca",
       description: "Personalize sua instância do AnythingLLM com sua marca.",
+      tabs: {
+        identity: "Identidade",
+        colors: "Cores",
+        sidebar: "Barra lateral",
+        browser: "Navegador",
+      },
     },
     chat: {
       title: "Chat",
@@ -935,6 +945,36 @@ const TRANSLATIONS = {
         description:
           "Desative a rolagem automática até o final da conversa quando novas mensagens forem recebidas.",
       },
+      palette: {
+        title: "Paleta de cores",
+        description:
+          "Escolha uma paleta de cores. Isso se aplica tanto ao modo claro quanto ao modo escuro.",
+        enforced:
+          "O administrador definiu a paleta de cores para esta instância.",
+        "default-badge": "Padrão",
+      },
+      "instance-palettes": {
+        title: "Paletas de cores",
+        description:
+          "Clique em uma paleta para torná-la padrão para todos nesta instância. Paletas personalizadas são compostas por uma cor principal, que tinge o fundo, a barra lateral e o conteúdo, e uma cor de destaque para botões e links.",
+        new: "Nova paleta",
+        edit: "Editar paleta",
+        delete: "Excluir paleta",
+        name: "Nome da paleta",
+        "name-required": "Dê um nome para a paleta.",
+        colors: {
+          main: "Cor principal",
+          accent: "Cor de destaque",
+        },
+        "preview-note":
+          'As alterações são exibidas em todo o aplicativo e salvas quando você clica em "Concluído".',
+        done: "Concluído",
+        cancel: "Cancelar",
+        enforce: "Aplicar a paleta padrão",
+        "enforce-description":
+          "Todos nesta instância usam a paleta padrão e não podem alterá-la.",
+        "save-failed": "Falha ao salvar as paletas de cores: {{error}}",
+      },
     },
   },
   api: {
@@ -989,6 +1029,11 @@ const TRANSLATIONS = {
         model_type: "Tipo do Modelo",
         default: "Padrão",
         reasoning: "Raciocínio",
+        agent_api: "API do agente",
+        agent_api_tooltip:
+          "A API usada nas chamadas do agente. Mantenha Chat Completions, a menos que sua implantação exija a Responses API (ex.: GPT-6 com ferramentas). Nem todo modelo ou região oferece suporte à Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'Se o seu ambiente de uso utiliza um modelo de raciocínio (o1, o1-mini, o3-mini, etc.), defina esta opção como "Raciocínio". Caso contrário, suas solicitações de chat podem falhar.',
       },
@@ -1210,10 +1255,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Documentos",
       "data-connectors": "Conectores de Dados",
-      "desktop-only":
-        "Editar estas configurações só está disponível em dispositivos desktop. Acesse esta página em seu desktop para continuar.",
-      dismiss: "Ignorar",
-      editing: "Editando",
     },
     directory: {
       "my-documents": "Meus Documentos",
@@ -1235,6 +1276,24 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} documentos",
       "search-results_one": "{{count}} resultado",
       "search-results_other": "{{count}} resultados",
+      "in-workspace": "No ambiente de trabalho",
+      "upload-files": "Enviar arquivos",
+      "add-link": "Adicionar link",
+      "selected-count_one": "{{count}} selecionado",
+      "selected-count_other": "{{count}} selecionado",
+      "move-to-folder": "Mover para a pasta",
+      "ready-to-embed_one": "Arquivo {{count}} pronto para ser incorporado",
+      "ready-to-embed_other":
+        "{{count}} arquivos prontos para serem incorporados",
+      "add-to-queue": "Adicionar à fila",
+      staged: "Pronto para incorporar",
+      pinned: "Destacado",
+      watching: "Assistir",
+      pin: "Salvar no espaço de trabalho",
+      unpin: "Remover da área de trabalho",
+      watch: "Esteja atento a quaisquer alterações.",
+      unwatch: "Pare de procurar por alterações.",
+      "remove-from-workspace": "Remover da área de trabalho",
     },
     upload: {
       "processor-offline": "Processador de documentos Indisponível",
@@ -1332,7 +1391,7 @@ const TRANSLATIONS = {
     workspace_llm_manager: {
       search: "Buscar provedores de LLM",
       loading_workspace_settings: "Carregando configurações do workspace...",
-      available_models: "Modelos Disponíveis",
+      available_models: "Modelos Disponíveis para {{provider}}",
       available_models_description: "Selecione um modelo para este workspace",
       save: "Salvar modelo do workspace",
       saving: "Salvando...",
@@ -1391,6 +1450,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Enviar todos",
       batch_next: "Próximo",
       answer_skipped: "[usuário pulou]",
+      email: {
+        send_title: "Enviar e-mail",
+        reply_title: "Enviar resposta",
+        draft_title: "Criar rascunho",
+        draft_reply_title: "Criar rascunho de resposta",
+        update_draft_title: "Atualizar rascunho",
+        send_draft_title: "Enviar rascunho",
+        via_provider: "via {{provider}}",
+        to: "Para:",
+        subject: "Assunto:",
+        add_recipient: "Adicionar destinatário",
+        remove_recipient: "Remover {{email}}",
+        edit: "Editar",
+        done: "Concluído",
+        deny: "Recusar",
+        sent_to: "Para {{recipients}}",
+        sent: "Enviado",
+        saved_to: "Rascunho salvo · Para {{recipients}}",
+        saved: "Rascunho salvo",
+        attachment_one: "{{count}} anexo",
+        attachment_other: "{{count}} anexos",
+        not_sent_denied: "Não enviado · o agente foi instruído a parar",
+        not_sent_timeout: "Não enviado · sem resposta a tempo",
+        not_saved_denied: "Não salvo · o agente foi instruído a parar",
+        not_saved_timeout: "Não salvo · sem resposta a tempo",
+        show_preview: "Mostrar e-mail",
+        hide_preview: "Ocultar e-mail",
+      },
     },
     custom_skills: "Habilidades personalizadas",
     agent_flows: "Fluxo de Agentes",
@@ -1466,11 +1553,11 @@ const TRANSLATIONS = {
     update_account: "Atualizar conta",
     theme: "Preferência de tema",
     language: "Idioma preferido",
-    failed_upload: "Falha no upload da foto de perfil",
+    failed_upload: "Falha no upload da foto de perfil: {{error}}",
     upload_success: "Foto de perfil atualizada com sucesso",
-    failed_remove: "Falha ao remover foto de perfil",
+    failed_remove: "Falha ao remover foto de perfil: {{error}}",
     profile_updated: "Perfil atualizado com sucesso",
-    failed_update_user: "Falha ao atualizar perfil do usuário",
+    failed_update_user: "Falha ao atualizar perfil do usuário: {{error}}",
     account: "Conta",
     support: "Suporte",
     signout: "Sair",

@@ -290,6 +290,10 @@ const TRANSLATIONS = {
         max: "Maksimaalne",
       },
     },
+    token_limit_reached:
+      "Vastus jõudis maksimaalse väljundtokenite piirini. Pikemate vastuste lubamiseks suurendage mudeli maksimaalset väljundtokenite arvu.",
+    no_response: "Mudel ei suutnud vastata.",
+    agent_session_exited: "Lõpetasite agendi seansi.",
   },
   "vector-workspace": {
     identifier: "Vektoriandmebaasi identifikaator",
@@ -773,7 +777,7 @@ const TRANSLATIONS = {
       "start-server": "Alusta MCP-serverit",
       "delete-server": "Kasuta MCP-serveri kustutamise funktsiooni",
       "tool-count-warning":
-        "See MCP server on lubanud <b>_, mis tarbivad konteksti igas vestluses.</b> Selle asemel võid soovimatuid tööriistu välja lülitada, et säästa konteksti.",
+        "Selles MCP serveris on <b>{{count}} lubatud tööriista</b>, mis tarbivad konteksti igas vestluses.<br />Konteksti säästmiseks kaalu soovimatute tööriistade välja lülitamist.",
       "startup-command": "Alustamine",
       command: "Juhendamine",
       arguments: "Argumentid",
@@ -834,6 +838,12 @@ const TRANSLATIONS = {
     branding: {
       title: "Bränding ja valgesildistamine",
       description: "Valgesildista oma AnythingLLM kohandatud brändinguga.",
+      tabs: {
+        identity: "Identiteet",
+        colors: "Värvid",
+        sidebar: "Külgriba",
+        browser: "Brauser",
+      },
     },
     chat: {
       title: "Vestlus",
@@ -912,6 +922,36 @@ const TRANSLATIONS = {
         description:
           "Lülitage automaatne rullimine alla lootes välja, kui saabuvad uued sõnumid.",
       },
+      palette: {
+        title: "Värvipalett",
+        description:
+          "Valige värvipalett. See kehtib nii heleda kui ka tumeda režiimi kohta.",
+        enforced:
+          "Teie administraator on määranud selle instantsi värvipaleti.",
+        "default-badge": "Vaikimisi",
+      },
+      "instance-palettes": {
+        title: "Värvipaletid",
+        description:
+          "Klõpsake paletil, et muuta see selle instantsi kõigi kasutajate vaikepaletiks. Kohandatud palettidel on põhivärv, mis toonib tausta, külgriba ja sisu, ning rõhuvärv nuppude ja linkide jaoks.",
+        new: "Uus palett",
+        edit: "Muuda paletti",
+        delete: "Kustuta palett",
+        name: "Paleti nimi",
+        "name-required": "Andke paletile nimi.",
+        colors: {
+          main: "Põhivärv",
+          accent: "Rõhuvärv",
+        },
+        "preview-note":
+          "Muudatusi näeb eelvaates kogu rakenduses ja need salvestatakse, kui klõpsate „Valmis“.",
+        done: "Valmis",
+        cancel: "Tühista",
+        enforce: "Jõusta vaikepalett",
+        "enforce-description":
+          "Kõik selle instantsi kasutajad kasutavad vaikepaletti ega saa seda muuta.",
+        "save-failed": "Värvipalettide salvestamine ebaõnnestus: {{error}}",
+      },
     },
   },
   api: {
@@ -967,6 +1007,11 @@ const TRANSLATIONS = {
         model_type: "Mudeli tüüp",
         default: "Vaikimisi",
         reasoning: "Põhjendus",
+        agent_api: "Agendi API",
+        agent_api_tooltip:
+          "API, mida kasutatakse agendi päringuteks. Jätke Chat Completions, kui teie juurutus ei nõua Responses API-t (nt GPT-6 koos tööriistadega). Kõik mudelid ega piirkonnad ei toeta Responses API-t.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'Kui teie rakendus kasutab loogika mudelit (o1, o1-mini, o3-mini jne), siis määrake see väärtuseks "Loogika". Muu korral võivad teie vestlussõnumid ebaõiglas.',
       },
@@ -1183,10 +1228,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Dokumendid",
       "data-connectors": "Andmepistikud",
-      "desktop-only":
-        "Neid sätteid saab muuta ainult lauaarvutis. Ava see leht töölaual.",
-      dismiss: "Sulge",
-      editing: "Muudan",
     },
     directory: {
       "my-documents": "Minu dokumendid",
@@ -1208,6 +1249,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} dokumendid",
       "search-results_one": "{{count}} tulemus",
       "search-results_other": "{{count}} tulemused",
+      "in-workspace": "Töötuba",
+      "upload-files": "Failide ümbaravimine",
+      "add-link": "Lisada link",
+      "selected-count_one": "{{count}} valitud",
+      "selected-count_other": "{{count}} valitud",
+      "move-to-folder": "Liiga failide failihoonde juurde",
+      "ready-to-embed_one": "{{count}} fail on valmis lisamiseks",
+      "ready-to-embed_other": "{{count}} faili on valmis lisamiseks",
+      "add-to-queue": "Lisada järjekorda",
+      staged: "Valmis sisestama",
+      pinned: "Märgistatud",
+      watching: "Vaatamine",
+      pin: "Lisada töövälja",
+      unpin: "Eemalda töövälja",
+      watch: "Vajad jälgida muutusi",
+      unwatch: "Lõpetage muutuste jälgimine",
+      "remove-from-workspace": "Eemaldage tööalalt",
     },
     upload: {
       "processor-offline": "Dokumenditöötleja pole saadaval",
@@ -1322,8 +1380,8 @@ const TRANSLATIONS = {
     sources: "Allikasid",
     document: "Dokument",
     similarity_match: "mäng",
-    source_count_one: "{{count}} viidatud",
-    source_count_other: "Viidatud allikad",
+    source_count_one: "{{count}} viide",
+    source_count_other: "{{count}} viidet",
     add_new: "Lisada uus",
     edit: "Redigeerimine",
     publish: "Avaldada",
@@ -1358,6 +1416,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Saada kõik",
       batch_next: "Järgmine",
       answer_skipped: "[kasutaja jäi vahele]",
+      email: {
+        send_title: "Saada e-kiri",
+        reply_title: "Saada vastus",
+        draft_title: "Loo mustand",
+        draft_reply_title: "Loo vastuse mustand",
+        update_draft_title: "Uuenda mustandit",
+        send_draft_title: "Saada mustand",
+        via_provider: "{{provider}} kaudu",
+        to: "Kellele:",
+        subject: "Teema:",
+        add_recipient: "Lisa saaja",
+        remove_recipient: "Eemalda {{email}}",
+        edit: "Muuda",
+        done: "Valmis",
+        deny: "Keeldu",
+        sent_to: "Kellele: {{recipients}}",
+        sent: "Saadetud",
+        saved_to: "Mustand salvestatud · Kellele: {{recipients}}",
+        saved: "Mustand salvestatud",
+        attachment_one: "{{count}} manus",
+        attachment_other: "{{count}} manust",
+        not_sent_denied: "Saatmata · agendil paluti peatuda",
+        not_sent_timeout: "Saatmata · vastust ei tulnud õigeks ajaks",
+        not_saved_denied: "Salvestamata · agendil paluti peatuda",
+        not_saved_timeout: "Salvestamata · vastust ei tulnud õigeks ajaks",
+        show_preview: "Näita e-kirja",
+        hide_preview: "Peida e-kiri",
+      },
     },
     custom_skills: "Kohandatud oskused",
     agent_flows: "Agentide liiklus",

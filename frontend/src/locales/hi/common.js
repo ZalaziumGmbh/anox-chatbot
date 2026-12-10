@@ -301,6 +301,10 @@ const TRANSLATIONS = {
         max: "अधिकतम",
       },
     },
+    token_limit_reached:
+      "प्रतिक्रिया अधिकतम आउटपुट टोकन सीमा तक पहुँच गई है। मॉडल के अधिकतम आउटपुट टोकन की संख्या बढ़ाने से, लंबी प्रतिक्रियाएं प्राप्त करने में मदद मिलेगी।",
+    no_response: "मॉडल प्रतिक्रिया देने में विफल रहा।",
+    agent_session_exited: "आपने एजेंट सत्र समाप्त कर दिया।",
   },
   "vector-workspace": {
     identifier: "वेक्टर डेटाबेस पहचानकर्ता",
@@ -843,6 +847,12 @@ const TRANSLATIONS = {
       title: "ब्रांडिंग और व्हाइट-लेबलिंग",
       description:
         "कस्टम ब्रांडिंग के साथ अपने AnythingLLM इंस्टेंस को व्हाइट-लेबल करें।",
+      tabs: {
+        identity: "पहचान",
+        colors: "रंग",
+        sidebar: "साइडबार",
+        browser: "ब्राउज़र",
+      },
     },
     chat: {
       title: "चैट",
@@ -923,6 +933,36 @@ const TRANSLATIONS = {
         description:
           "नए संदेश मिलने पर चैट को नीचे तक स्वचालित रूप से स्क्रॉल करना अक्षम करें।",
       },
+      palette: {
+        title: "रंग पैलेट",
+        description:
+          "एक रंग योजना चुनें। यह हल्के और गहरे मोड दोनों के लिए लागू होता है।",
+        enforced:
+          "आपके व्यवस्थापक ने इस इंस्टेंस के लिए रंग पैलेट सेट कर दिया है।",
+        "default-badge": "डिफ़ॉल्ट",
+      },
+      "instance-palettes": {
+        title: "रंग पैलेट",
+        description:
+          "किसी पैलेट पर क्लिक करके उसे इस इंस्टेंस पर सभी के लिए डिफ़ॉल्ट बनाएँ। कस्टम पैलेट में एक मुख्य रंग होता है, जो पृष्ठभूमि, साइडबार और सामग्री को रंग देता है, और बटन व लिंक के लिए एक एक्सेंट रंग।",
+        new: "नया पैलेट",
+        edit: "पैलेट संपादित करें",
+        delete: "पैलेट हटाएँ",
+        name: "पैलेट का नाम",
+        "name-required": "पैलेट को एक नाम दें।",
+        colors: {
+          main: "मुख्य रंग",
+          accent: "एक्सेंट रंग",
+        },
+        "preview-note":
+          'पूरे ऐप में परिवर्तनों का पूर्वावलोकन होता है और "पूर्ण" पर क्लिक करने पर वे सहेजे जाते हैं।',
+        done: "पूर्ण",
+        cancel: "रद्द करें",
+        enforce: "डिफ़ॉल्ट पैलेट लागू करें",
+        "enforce-description":
+          "इस इंस्टेंस पर सभी लोग डिफ़ॉल्ट पैलेट का उपयोग करते हैं और इसे बदल नहीं सकते।",
+        "save-failed": "रंग पैलेट सहेजने में विफल: {{error}}",
+      },
     },
   },
   api: {
@@ -980,6 +1020,11 @@ const TRANSLATIONS = {
           'यदि आपका डिप्लॉयमेंट रीजनिंग मॉडल (जैसे o1, o1-mini, o3-mini आदि) का उपयोग करता है, तो इसे "Reasoning" पर सेट करें। अन्यथा चैट अनुरोध विफल हो सकते हैं।',
         default: "डिफ़ॉल्ट",
         reasoning: "रीज़निंग",
+        agent_api: "एजेंट API",
+        agent_api_tooltip:
+          "एजेंट कॉल के लिए उपयोग किया जाने वाला API। जब तक आपकी डिप्लॉयमेंट को Responses API की आवश्यकता न हो (जैसे टूल्स के साथ GPT-6), Chat Completions ही रखें। हर मॉडल या क्षेत्र Responses API का समर्थन नहीं करता।",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
       },
     },
   },
@@ -1466,10 +1511,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "दस्तावेज़",
       "data-connectors": "डेटा कनेक्टर",
-      "desktop-only":
-        "ये सेटिंग्स केवल डेस्कटॉप कंप्यूटर पर उपलब्ध हैं। जारी रखने के लिए कृपया अपने कंप्यूटर पर यह पेज खोलें।",
-      dismiss: "बंद करें",
-      editing: "संपादन",
     },
     directory: {
       "my-documents": "मेरे दस्तावेज़",
@@ -1491,6 +1532,23 @@ const TRANSLATIONS = {
       save_embed: "सहेजें और एम्बेड करें",
       "search-results_one": "{{count}} परिणाम",
       "search-results_other": "{{count}} परिणाम",
+      "in-workspace": "कार्यस्थल में",
+      "upload-files": "फ़ाइलें अपलोड करें",
+      "add-link": "लिंक जोड़ें",
+      "selected-count_one": "{{count}} का चयन किया गया",
+      "selected-count_other": "{{count}} का चयन किया गया",
+      "move-to-folder": "फ़ोल्डर में ले जाएं",
+      "ready-to-embed_one": "{{count}} फ़ाइल को एम्बेड करने के लिए तैयार",
+      "ready-to-embed_other": "{{count}} फ़ाइलें एम्बेड करने के लिए तैयार",
+      "add-to-queue": "कतार में जोड़ें",
+      staged: "तैयार",
+      pinned: "'Pinned'",
+      watching: "देखना",
+      pin: "कार्यक्षेत्र में पिन करें",
+      unpin: "कार्यक्षेत्र से हटाएँ",
+      watch: "परिवर्तनों पर ध्यान दें।",
+      unwatch: "परिवर्तनों की निगरानी करना बंद कर दें।",
+      "remove-from-workspace": "कार्यक्षेत्र से हटा दें",
     },
     upload: {
       "processor-offline": "अनुपलब्ध",
@@ -1658,6 +1716,34 @@ const TRANSLATIONS = {
       batch_submit_all: "सभी जमा करें",
       batch_next: "अगला",
       answer_skipped: "[उपयोगकर्ता ने छोड़ा]",
+      email: {
+        send_title: "ईमेल भेजें",
+        reply_title: "जवाब भेजें",
+        draft_title: "ड्राफ़्ट बनाएँ",
+        draft_reply_title: "जवाब का ड्राफ़्ट बनाएँ",
+        update_draft_title: "ड्राफ़्ट अपडेट करें",
+        send_draft_title: "ड्राफ़्ट भेजें",
+        via_provider: "{{provider}} के ज़रिए",
+        to: "प्रति:",
+        subject: "विषय:",
+        add_recipient: "प्राप्तकर्ता जोड़ें",
+        remove_recipient: "{{email}} हटाएँ",
+        edit: "संपादित करें",
+        done: "हो गया",
+        deny: "अस्वीकार करें",
+        sent_to: "प्रति {{recipients}}",
+        sent: "भेजा गया",
+        saved_to: "ड्राफ़्ट सहेजा गया · प्रति {{recipients}}",
+        saved: "ड्राफ़्ट सहेजा गया",
+        attachment_one: "{{count}} अटैचमेंट",
+        attachment_other: "{{count}} अटैचमेंट",
+        not_sent_denied: "नहीं भेजा गया · एजेंट को रुकने के लिए कहा गया",
+        not_sent_timeout: "नहीं भेजा गया · समय पर कोई जवाब नहीं",
+        not_saved_denied: "सहेजा नहीं गया · एजेंट को रुकने के लिए कहा गया",
+        not_saved_timeout: "सहेजा नहीं गया · समय पर कोई जवाब नहीं",
+        show_preview: "ईमेल दिखाएँ",
+        hide_preview: "ईमेल छिपाएँ",
+      },
     },
     memories: {
       title: "स्मृतियाँ",

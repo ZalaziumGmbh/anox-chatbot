@@ -1,5 +1,4 @@
 const path = require("node:path");
-const fs = require("node:fs");
 const { parentPort } = require("node:worker_threads");
 const documentsPath =
   process.env.NODE_ENV === "development"
@@ -39,9 +38,9 @@ function isWithin(outer, inner) {
  * Refuses to write anywhere outside the documents folder.
  * @param {string|null} docPath - relative docpath of the document
  * @param {object} jsonContent - full document JSON to persist
- * @returns {boolean} whether the file was written
+ * @returns {Promise<boolean>} whether the file was written
  */
-function updateSourceDocument(docPath = null, jsonContent = {}) {
+async function updateSourceDocument(docPath = null, jsonContent = {}) {
   if (!docPath) return false;
   const destinationFilePath = path.resolve(documentsPath, docPath);
   if (!isWithin(documentsPath, destinationFilePath)) {
@@ -50,9 +49,11 @@ function updateSourceDocument(docPath = null, jsonContent = {}) {
     );
     return false;
   }
-  fs.writeFileSync(destinationFilePath, JSON.stringify(jsonContent, null, 4), {
-    encoding: "utf-8",
-  });
+  // Through the managed storage, so a restart does not bring back the old content.
+  await require("../../utils/files/postgres").write(
+    destinationFilePath,
+    JSON.stringify(jsonContent, null, 4)
+  );
   return true;
 }
 

@@ -142,9 +142,9 @@ class MCPHypervisor {
    * replacing any existing definition with that name.
    * @param {string} name - The name of the MCP server
    * @param {Object} server - The server definition (same shape as an entry in `mcpServers`)
-   * @returns {{success: boolean, error: string | null}}
+   * @returns {Promise<{success: boolean, error: string | null}>}
    */
-  writeMCPServerToConfig(name, server) {
+  async writeMCPServerToConfig(name, server) {
     try {
       if (typeof name !== "string" || !name.trim() || name === "__proto__")
         throw new Error("MCP server name is required.");
@@ -161,7 +161,7 @@ class MCPHypervisor {
         { mcpServers: {} }
       );
       servers.mcpServers[name] = server;
-      fs.writeFileSync(
+      await require("../../files/postgres").write(
         this.mcpServerJSONPath,
         JSON.stringify(servers, null, 2),
         "utf8"

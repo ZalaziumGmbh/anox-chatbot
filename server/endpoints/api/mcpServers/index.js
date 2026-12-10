@@ -4,6 +4,9 @@ const { validApiKey } = require("../../../utils/middleware/validApiKey");
 
 function apiMCPServerEndpoints(app) {
   if (!app) return;
+  // An MCP server definition is a command the container runs. The managed runtime
+  // gives neither administrators nor API keys that kind of host access.
+  if (process.env.MANAGED_RUNTIME === "true") return;
 
   app.get("/v1/mcp-servers", [validApiKey], async (_, response) => {
     /*

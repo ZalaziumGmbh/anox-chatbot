@@ -221,7 +221,7 @@ async function syncQueue(queue, collector) {
     );
   }
 
-  updateSourceDocument(document.docpath, {
+  await updateSourceDocument(document.docpath, {
     ...refreshedData,
     docId: document.docId,
     // Todo: Update word count and token_estimate?

@@ -1,4 +1,3 @@
-const fs = require("fs");
 const path = require("path");
 const { downloadImage, mapLimit } = require("../images.js");
 
@@ -319,7 +318,7 @@ function illustrator({ theme, log, signal }) {
           prompt: illustrationPrompt(subject, theme),
           signal,
         });
-        removeGeneratedFile(storageFilename);
+        await removeGeneratedFile(storageFilename);
         return await preparePicture(buffer);
       } catch (error) {
         log(`[DeckImages] Could not generate "${subject}": ${error.message}`);
@@ -331,7 +330,7 @@ function illustrator({ theme, log, signal }) {
   };
 }
 
-function removeGeneratedFile(storageFilename) {
+async function removeGeneratedFile(storageFilename) {
   const {
     generatedImagesPath,
     isWithin,
@@ -339,7 +338,9 @@ function removeGeneratedFile(storageFilename) {
   } = require("../../../../../files");
   if (!GENERATED_IMAGE_FILENAME_PATTERN.test(String(storageFilename))) return;
   const file = path.resolve(generatedImagesPath, storageFilename);
-  if (isWithin(generatedImagesPath, file)) fs.rmSync(file, { force: true });
+  // The image generator stored it in the managed storage, so delete it there too.
+  if (isWithin(generatedImagesPath, file))
+    await require("../../../../../files/postgres").remove(file);
 }
 
 const hostOf = (url) => {

@@ -330,7 +330,7 @@ class MCPCompatibilityLayer extends MCPHypervisor {
     if (!create && !exists)
       return fail(`MCP server ${name} not found in config file.`);
 
-    const written = this.writeMCPServerToConfig(name, config);
+    const written = await this.writeMCPServerToConfig(name, config);
     if (!written.success) return fail(written.error);
 
     // Stop the old instance so the new definition takes effect.

@@ -222,10 +222,12 @@ function browserExtensionEndpoints(app) {
         if (!workspace)
           return response.status(403).json({ error: "Workspace not found" });
 
-        const threads = await WorkspaceThread.where({
-          workspace_id: workspace.id,
-          user_id: user?.id ?? null,
-        });
+        // Explicit order: PostgreSQL returns rows in no fixed order.
+        const threads = await WorkspaceThread.where(
+          { workspace_id: workspace.id, user_id: user?.id ?? null },
+          null,
+          { id: "asc" }
+        );
         return response
           .status(200)
           .json({ threads: threads.map(({ id, name }) => ({ id, name })) });

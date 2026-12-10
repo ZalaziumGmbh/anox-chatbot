@@ -200,6 +200,19 @@ describe("Developer API /v1/mcp-servers", () => {
       expect(readConfig()).toEqual({ local: config });
     });
 
+    it("writes through the managed storage so the definition survives a restart", async () => {
+      const managedFiles = require("../../../utils/files/postgres");
+      const write = jest.spyOn(managedFiles, "write");
+      await call("POST", "/v1/mcp-servers/new", {
+        body: { name: "kept", config: { command: "node", ...NO_START } },
+      });
+      expect(write).toHaveBeenCalledWith(
+        configPath(),
+        expect.stringContaining('"kept"'),
+        "utf8"
+      );
+    });
+
     it("keeps existing servers when adding another", async () => {
       writeConfig({ existing: { url: "http://localhost:1/sse", ...NO_START } });
       await call("POST", "/v1/mcp-servers/new", {
@@ -676,5 +689,20 @@ describe("Developer API /v1/mcp-servers", () => {
       expect(idle).toMatchObject({ running: false, tools: [], config });
       expect(idle.error).toMatch(/autoStart/);
     });
+  });
+});
+
+describe("Developer API /v1/mcp-servers in the managed runtime", () => {
+  const previous = process.env.MANAGED_RUNTIME;
+  afterEach(() => {
+    if (previous === undefined) delete process.env.MANAGED_RUNTIME;
+    else process.env.MANAGED_RUNTIME = previous;
+  });
+
+  it("registers no routes, so API keys cannot add or start MCP servers", () => {
+    process.env.MANAGED_RUNTIME = "true";
+    const router = express.Router();
+    apiMCPServerEndpoints(router);
+    expect(router.stack).toHaveLength(0);
   });
 });

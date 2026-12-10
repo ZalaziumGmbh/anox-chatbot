@@ -130,10 +130,9 @@ const WorkspaceParsedFiles = {
       if (!fs.existsSync(customDocsPath))
         fs.mkdirSync(customDocsPath, { recursive: true });
 
-      // Copy the file to custom-documents
+      // Move through the managed storage so the document survives a restart.
       const targetPath = path.join(customDocsPath, path.basename(location));
-      fs.copyFileSync(sourceFile, targetPath);
-      fs.unlinkSync(sourceFile);
+      await require("../utils/files/postgres").move(sourceFile, targetPath);
       return `custom-documents/${path.basename(location)}`;
     } finally {
       await this.delete({

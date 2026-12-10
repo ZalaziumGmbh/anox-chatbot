@@ -256,6 +256,7 @@ async function tooledStream(
     ...(tools.length > 0 ? { tools } : {}),
     ...(provider?.reasoningConfig ?? {}),
   });
+  provider?.watchTokenLimit?.(stream);
 
   const result = {
     functionCall: null,
@@ -437,6 +438,7 @@ async function tooledComplete(
     ...(tools.length > 0 ? { tools } : {}),
     ...(provider?.reasoningConfig ?? {}),
   });
+  provider?.watchTokenLimit?.(response);
 
   const completion = response.choices[0].message;
   const cost = getCostFn(response.usage);
@@ -451,7 +453,9 @@ async function tooledComplete(
 
   if (completion.tool_calls && completion.tool_calls.length > 0) {
     const toolCall = completion.tool_calls[0];
-    const functionArgs = safeJsonParse(toolCall.function.arguments, null);
+    const functionArgs = toolCall.function.arguments?.trim()
+      ? safeJsonParse(toolCall.function.arguments, null)
+      : {};
 
     if (functionArgs === null) {
       return {

@@ -4,6 +4,7 @@ const {
 } = require("../../helpers/chat/LLMPerformanceMonitor");
 const {
   handleDefaultStreamResponseV2,
+  formatChatHistory,
 } = require("../../helpers/chat/responses");
 const { MODEL_MAP } = require("../modelMap");
 const {
@@ -52,11 +53,14 @@ class GroqLLM {
   }
 
   static promptWindowLimit(modelName) {
-    return MODEL_MAP.get("groq", modelName) ?? 8192;
+    const model = String(modelName ?? "")
+      .split("/")
+      .pop();
+    return MODEL_MAP.get("groq", model) ?? 8192;
   }
 
   promptWindowLimit() {
-    return MODEL_MAP.get("groq", this.model) ?? 8192;
+    return GroqLLM.promptWindowLimit(this.model);
   }
 
   async isValidChatCompletionModel(modelName = "") {
@@ -107,7 +111,7 @@ class GroqLLM {
         role: "system",
         content: `${systemPrompt}${this.#appendContext(contextTexts)}`,
       },
-      ...chatHistory,
+      ...formatChatHistory(chatHistory, ({ userPrompt }) => userPrompt),
       { role: "user", content: userPrompt },
     ];
 

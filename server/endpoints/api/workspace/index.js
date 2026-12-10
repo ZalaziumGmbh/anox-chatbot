@@ -8,7 +8,7 @@ const {
   getVectorDbClass,
   resolveProviderConnector,
 } = require("../../../utils/helpers");
-const { multiUserMode, reqBody } = require("../../../utils/http");
+const { multiUserMode, reqBody, toBoundedInt } = require("../../../utils/http");
 const { validApiKey } = require("../../../utils/middleware/validApiKey");
 const { VALID_CHAT_MODE } = require("../../../utils/chats/stream");
 const { EventLogs } = require("../../../models/eventLogs");
@@ -431,7 +431,7 @@ function apiWorkspaceEndpoints(app) {
           return;
         }
 
-        const validLimit = Math.max(1, parseInt(limit));
+        const validLimit = toBoundedInt(limit, 100, { min: 1 });
         const validOrderBy = ["asc", "desc"].includes(orderBy)
           ? orderBy
           : "asc";
@@ -570,7 +570,7 @@ function apiWorkspaceEndpoints(app) {
         }
       }
       #swagger.responses[404] = {
-        description: 'Document not found'
+        description: 'Workspace or document not found'
       }
       #swagger.responses[500] = {
         description: 'Internal Server Error'
@@ -580,6 +580,7 @@ function apiWorkspaceEndpoints(app) {
         const { slug = null } = request.params;
         const { docPath, pinStatus = false } = reqBody(request);
         const workspace = await Workspace.get({ slug: String(slug) });
+        if (!workspace) return response.sendStatus(404).end();
 
         const document = await Document.get({
           workspaceId: workspace.id,

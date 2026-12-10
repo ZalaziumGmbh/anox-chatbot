@@ -257,6 +257,10 @@ const TRANSLATIONS = {
         max: "Tối đa",
       },
     },
+    token_limit_reached:
+      "Câu trả lời đã đạt đến giới hạn số lượng token tối đa. Tăng giới hạn số lượng token tối đa cho mô hình để cho phép câu trả lời dài hơn.",
+    no_response: "Mô hình không thể phản hồi.",
+    agent_session_exited: "Bạn đã kết thúc phiên tác tử.",
   },
   "vector-workspace": {
     identifier: "Định danh cơ sở dữ liệu vector",
@@ -855,6 +859,11 @@ const TRANSLATIONS = {
         model_type: "Loại Mô hình",
         default: "Mặc định",
         reasoning: "Lý luận",
+        agent_api: "API của tác tử",
+        agent_api_tooltip:
+          "API được dùng cho các lệnh gọi tác tử. Hãy giữ Chat Completions trừ khi bản triển khai của bạn yêu cầu Responses API (ví dụ: GPT-6 có công cụ). Không phải mô hình hoặc khu vực nào cũng hỗ trợ Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'Nếu triển khai của bạn sử dụng mô hình lý luận (o1, o1-mini, o3-mini, v.v.), hãy đặt thành "Lý luận". Nếu không, yêu cầu trò chuyện của bạn có thể thất bại.',
       },
@@ -1069,10 +1078,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Tài liệu",
       "data-connectors": "Trình kết nối Dữ liệu",
-      "desktop-only":
-        "Chỉnh sửa các cài đặt này chỉ có sẵn trên thiết bị máy tính để bàn. Vui lòng truy cập trang này trên máy tính để bàn của bạn để tiếp tục.",
-      dismiss: "Đóng",
-      editing: "Đang chỉnh sửa",
     },
     directory: {
       "my-documents": "Tài liệu của tôi",
@@ -1094,6 +1099,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}}",
       "search-results_one": "Kết quả {{count}}",
       "search-results_other": "Kết quả {{count}}",
+      "in-workspace": "Trong không gian làm việc",
+      "upload-files": "Tải lên tệp",
+      "add-link": "Thêm liên kết",
+      "selected-count_one": "{{count}} đã được chọn",
+      "selected-count_other": "{{count}} đã được chọn",
+      "move-to-folder": "Di chuyển đến thư mục",
+      "ready-to-embed_one": "Tệp {{count}} đã sẵn sàng để tích hợp.",
+      "ready-to-embed_other": "Các tệp {{count}} đã sẵn sàng để tích hợp",
+      "add-to-queue": "Thêm vào danh sách",
+      staged: "Chuẩn bị để tích hợp",
+      pinned: "Đánh dấu",
+      watching: "Xem",
+      pin: "Gắn vào không gian làm việc",
+      unpin: "Loại bỏ khỏi không gian làm việc",
+      watch: "Hãy theo dõi các thay đổi",
+      unwatch: "Dừng việc theo dõi các thay đổi.",
+      "remove-from-workspace": "Tháo ra khỏi khu vực làm việc",
     },
     upload: {
       "processor-offline": "Trình xử lý Tài liệu Không khả dụng",
@@ -1260,6 +1282,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Gửi tất cả",
       batch_next: "Tiếp theo",
       answer_skipped: "[người dùng bỏ qua]",
+      email: {
+        send_title: "Gửi email",
+        reply_title: "Gửi trả lời",
+        draft_title: "Tạo bản nháp",
+        draft_reply_title: "Tạo bản nháp trả lời",
+        update_draft_title: "Cập nhật bản nháp",
+        send_draft_title: "Gửi bản nháp",
+        via_provider: "qua {{provider}}",
+        to: "Đến:",
+        subject: "Chủ đề:",
+        add_recipient: "Thêm người nhận",
+        remove_recipient: "Xóa {{email}}",
+        edit: "Chỉnh sửa",
+        done: "Xong",
+        deny: "Từ chối",
+        sent_to: "Đến {{recipients}}",
+        sent: "Đã gửi",
+        saved_to: "Đã lưu bản nháp · Đến {{recipients}}",
+        saved: "Đã lưu bản nháp",
+        attachment_one: "{{count}} tệp đính kèm",
+        attachment_other: "{{count}} tệp đính kèm",
+        not_sent_denied: "Chưa gửi · tác tử đã được yêu cầu dừng",
+        not_sent_timeout: "Chưa gửi · không phản hồi kịp thời",
+        not_saved_denied: "Chưa lưu · tác tử đã được yêu cầu dừng",
+        not_saved_timeout: "Chưa lưu · không phản hồi kịp thời",
+        show_preview: "Hiện email",
+        hide_preview: "Ẩn email",
+      },
     },
     custom_skills: "Kỹ năng tùy chỉnh",
     agent_flows: "Dòng chảy của đại lý",
@@ -1353,6 +1403,12 @@ const TRANSLATIONS = {
       title: "Thương hiệu & Nhãn trắng",
       description:
         "Nhãn trắng phiên bản AnythingLLM của bạn với thương hiệu tùy chỉnh.",
+      tabs: {
+        identity: "Nhận diện",
+        colors: "Màu sắc",
+        sidebar: "Thanh bên",
+        browser: "Trình duyệt",
+      },
     },
     chat: {
       title: "Trò chuyện",
@@ -1434,6 +1490,36 @@ const TRANSLATIONS = {
         title: "Tắt tính năng cuộn tự động",
         description:
           "Tắt tính năng tự động cuộn xuống cuối cuộc trò chuyện khi nhận được tin nhắn mới.",
+      },
+      palette: {
+        title: "Bảng màu",
+        description:
+          "Chọn một bảng màu. Bảng màu này áp dụng cho cả chế độ sáng và chế độ tối.",
+        enforced:
+          "Quản trị viên của bạn đã thiết lập bảng màu cho phiên bản này.",
+        "default-badge": "Mặc định",
+      },
+      "instance-palettes": {
+        title: "Bảng màu",
+        description:
+          "Nhấn vào một bảng màu để làm nó trở thành bảng màu mặc định cho tất cả người dùng trên phiên bản này. Bảng màu tùy chỉnh bao gồm một màu chủ đạo, làm thay đổi màu sắc của nền, thanh bên và nội dung, cũng như một màu nhấn cho các nút và liên kết.",
+        new: "Bảng màu mới",
+        edit: "Chỉnh sửa bảng màu",
+        delete: "Xóa bảng màu",
+        name: "Tên bảng màu",
+        "name-required": "Đặt tên cho bảng màu.",
+        colors: {
+          main: "Màu chủ đạo",
+          accent: "Màu nhấn",
+        },
+        "preview-note":
+          'Hiển thị các thay đổi trên toàn ứng dụng và lưu lại khi bạn nhấp vào nút "Hoàn thành".',
+        done: "Hoàn thành",
+        cancel: "Hủy",
+        enforce: "Áp dụng bảng màu mặc định",
+        "enforce-description":
+          "Trên phiên bản này, tất cả người dùng đều sử dụng bảng màu mặc định và không thể thay đổi nó.",
+        "save-failed": "Không thể lưu bảng màu: {{error}}",
       },
     },
   },
@@ -1895,9 +1981,9 @@ const TRANSLATIONS = {
       "calculated-no-conditions":
         "Không có điều kiện – đường đi đến <route>{{route}}</route>",
       "calculated-single-condition":
-        'Nếu <prop> có {{property}} và </prop> thì {{comparator}} và <val> "{{value}}" và </val>, thì điều hướng đến <route> {{route}} và </route>',
+        'Nếu <prop>{{property}}</prop> {{comparator}} <val>"{{value}}"</val> thì chuyển hướng đến <route>{{route}}</route>',
       "calculated-multi-condition":
-        "Nếu {{quantifier}} thuộc loại <cond> và </cond>, thì đường đi sẽ là <route> và {{route}} </route>",
+        "Nếu {{quantifier}} trong <cond>{{conditions}}</cond> thỏa mãn, thì chuyển hướng đến <route>{{route}}</route>",
       "comparator-contains": "chứa",
       "comparator-matches": "trận đấu",
       "comparator-between": "giữa",

@@ -258,6 +258,10 @@ const TRANSLATIONS = {
         max: "Maximaal",
       },
     },
+    token_limit_reached:
+      "Het antwoord heeft het maximale aantal uitvoertokens bereikt. Verhoog het maximale aantal uitvoertokens van het model om langere antwoorden mogelijk te maken.",
+    no_response: "Model kon niet reageren.",
+    agent_session_exited: "Je hebt de agentsessie beëindigd.",
   },
   "vector-workspace": {
     identifier: "Vector database-identificator",
@@ -755,7 +759,7 @@ const TRANSLATIONS = {
       "start-server": "Start de MCP-server",
       "delete-server": "Verwijder de MCP-server",
       "tool-count-warning":
-        "Deze MCP-server heeft <b> bepaalde tools ingeschakeld</b> die context gebruiken in elke chat. <br /> Overweeg om ongewenste tools uit te schakelen om context te besparen.",
+        "Deze MCP-server heeft <b>{{count}} tools ingeschakeld</b> die context gebruiken in elke chat.<br />Overweeg om ongewenste tools uit te schakelen om context te besparen.",
       "startup-command": "Startcommando",
       command: "Instructie",
       arguments: "Argumenten",
@@ -862,6 +866,11 @@ const TRANSLATIONS = {
         model_type: "Model Type",
         default: "Standaard",
         reasoning: "Redeneren",
+        agent_api: "Agent-API",
+        agent_api_tooltip:
+          "De API die wordt gebruikt voor agentaanroepen. Houd Chat Completions aan, tenzij je deployment de Responses API vereist (bijv. GPT-6 met tools). Niet elk model of elke regio ondersteunt de Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           "Als uw implementatie een redeneermodel gebruikt (o1, o1-mini, o3-mini, enz.), stel dit dan in op 'Redeneren'. Anders kunnen uw chatverzoeken mislukken.",
       },
@@ -1079,10 +1088,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Documenten",
       "data-connectors": "Gegevensconnectoren",
-      "desktop-only":
-        "Het bewerken van deze instellingen is alleen mogelijk op een desktopapparaat. Ga naar deze pagina op uw desktop om verder te gaan.",
-      dismiss: "Afwijzen",
-      editing: "Bewerken",
     },
     directory: {
       "my-documents": "Mijn documenten",
@@ -1104,6 +1109,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} documenten",
       "search-results_one": "{{count}} uitkomst",
       "search-results_other": "{{count}} resultaten",
+      "in-workspace": "Op het werk",
+      "upload-files": "Bestanden uploaden",
+      "add-link": "Voeg link toe",
+      "selected-count_one": "{{count}} is geselecteerd",
+      "selected-count_other": "{{count}} is geselecteerd",
+      "move-to-folder": "Verplaats naar map",
+      "ready-to-embed_one": "{{count}} bestand is klaar om te integreren",
+      "ready-to-embed_other": "{{count}} bestanden zijn klaar om te integreren",
+      "add-to-queue": "Voeg toe aan de wachtrij",
+      staged: "Bereid om te integreren",
+      pinned: "Aangemerkt",
+      watching: "Kijken",
+      pin: "Toevoegen aan werkruimte",
+      unpin: "Verwijder van het werkgebied",
+      watch: "Houd de ontwikkelingen in de gaten.",
+      unwatch: "Stop met het volgen van veranderingen",
+      "remove-from-workspace": "Verwijder uit de werkruimte",
     },
     upload: {
       "processor-offline": "Documentverwerker niet beschikbaar",
@@ -1273,6 +1295,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Verzend alle",
       batch_next: "Volgende",
       answer_skipped: "[gebruiker heeft overgeslagen]",
+      email: {
+        send_title: "E-mail verzenden",
+        reply_title: "Antwoord verzenden",
+        draft_title: "Concept maken",
+        draft_reply_title: "Antwoordconcept maken",
+        update_draft_title: "Concept bijwerken",
+        send_draft_title: "Concept verzenden",
+        via_provider: "via {{provider}}",
+        to: "Aan:",
+        subject: "Onderwerp:",
+        add_recipient: "Ontvanger toevoegen",
+        remove_recipient: "{{email}} verwijderen",
+        edit: "Bewerken",
+        done: "Klaar",
+        deny: "Weigeren",
+        sent_to: "Aan {{recipients}}",
+        sent: "Verzonden",
+        saved_to: "Concept opgeslagen · Aan {{recipients}}",
+        saved: "Concept opgeslagen",
+        attachment_one: "{{count}} bijlage",
+        attachment_other: "{{count}} bijlagen",
+        not_sent_denied: "Niet verzonden · de agent is gevraagd te stoppen",
+        not_sent_timeout: "Niet verzonden · geen tijdig antwoord",
+        not_saved_denied: "Niet opgeslagen · de agent is gevraagd te stoppen",
+        not_saved_timeout: "Niet opgeslagen · geen tijdig antwoord",
+        show_preview: "E-mail tonen",
+        hide_preview: "E-mail verbergen",
+      },
     },
     custom_skills: "Aangepaste vaardigheden",
     agent_flows: "Stroom van agenten",
@@ -1368,6 +1418,12 @@ const TRANSLATIONS = {
       title: "Branding & Whitelabeling",
       description:
         "Geef uw AnythingLLM-instantie een whitelabel met uw eigen branding.",
+      tabs: {
+        identity: "Identiteit",
+        colors: "Kleuren",
+        sidebar: "Zijbalk",
+        browser: "Browser",
+      },
     },
     chat: {
       title: "Chat",
@@ -1450,6 +1506,36 @@ const TRANSLATIONS = {
         title: "Schakel automatische scrollfunctie uit",
         description:
           "Schakel het automatische scrollen naar het einde van de chat uit wanneer er nieuwe berichten worden ontvangen.",
+      },
+      palette: {
+        title: "Kleurenpalet",
+        description:
+          "Kies een kleurenpalet. Dit geldt zowel voor de lichte als de donkere modus.",
+        enforced:
+          "Uw beheerder heeft het kleurenpalet voor deze instantie ingesteld.",
+        "default-badge": "Standaard",
+      },
+      "instance-palettes": {
+        title: "Kleurenpaletten",
+        description:
+          "Klik op een palet om het de standaard te maken voor iedereen in deze instantie. Aangepaste paletten bestaan uit een hoofdkleur, die de achtergrond, zijbalk en inhoud kleurt, en een accentkleur voor knoppen en links.",
+        new: "Nieuw palet",
+        edit: "Palet bewerken",
+        delete: "Palet verwijderen",
+        name: "Naam van het palet",
+        "name-required": "Geef het palet een naam.",
+        colors: {
+          main: "Hoofdkleur",
+          accent: "Accentkleur",
+        },
+        "preview-note":
+          'Wijzigingen worden in de hele app als voorbeeld getoond en opgeslagen wanneer u op "Gereed" klikt.',
+        done: "Gereed",
+        cancel: "Annuleren",
+        enforce: "Standaardpalet afdwingen",
+        "enforce-description":
+          "Iedereen in deze instantie gebruikt het standaardpalet en kan het niet wijzigen.",
+        "save-failed": "Kon de kleurenpaletten niet opslaan: {{error}}",
       },
     },
   },

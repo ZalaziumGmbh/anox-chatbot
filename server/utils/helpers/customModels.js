@@ -46,6 +46,8 @@ const SUPPORT_CUSTOM_MODELS = [
   "privatemode",
   "sambanova",
   "lemonade",
+  "embedded_lemonade",
+  "embedded_lemonade-all",
   "minimax",
   "cerebras",
   "omlx",
@@ -63,6 +65,7 @@ const SUPPORT_CUSTOM_MODELS = [
   "localai-imggen",
   "llmman-imggen",
   "gemini-imggen",
+  "minimax-imggen",
   // Embedding Engines
   "native-embedder",
   "cohere-embedder",
@@ -159,6 +162,18 @@ async function getCustomModels(
       return await getLlmmanImageModels(basePath, apiKey);
     case "gemini-imggen":
       return await getGeminiImageModels(apiKey);
+    case "minimax-imggen":
+      // MiniMax's /models endpoint does not list its image models.
+      return {
+        models: [
+          { id: "MiniMax-H3-Image", name: "MiniMax-H3-Image" },
+          {
+            id: "MiniMax-H3-Image-Highspeed",
+            name: "MiniMax-H3-Image-Highspeed",
+          },
+        ],
+        error: null,
+      };
     case "native-embedder":
       return await getNativeEmbedderModels();
     case "cohere-embedder":
@@ -175,6 +190,11 @@ async function getCustomModels(
       return await getSambaNovaModels(apiKey);
     case "lemonade":
       return await getLemonadeModels(basePath);
+    case "embedded_lemonade":
+    case "embedded_lemonade-all":
+      return await require("../AiProviders/embeddedLemonade").getEmbeddedLemonadeModels(
+        provider === "embedded_lemonade-all"
+      );
     case "lemonade-stt":
       return await getLemonadeSTTModels(basePath);
     case "lemonade-embedder":
@@ -214,51 +234,43 @@ async function openAiModels(apiKey = null) {
       console.error(`OpenAI:listModels`, e.message);
       return [
         {
-          name: "gpt-3.5-turbo",
-          id: "gpt-3.5-turbo",
+          name: "gpt-6.1-sol",
+          id: "gpt-6.1-sol",
           object: "model",
           created: 1677610602,
           owned_by: "openai",
           organization: "OpenAi",
         },
         {
-          name: "gpt-4o",
-          id: "gpt-4o",
+          name: "gpt-6-luna",
+          id: "gpt-6-luna",
           object: "model",
           created: 1677610602,
           owned_by: "openai",
           organization: "OpenAi",
         },
         {
-          name: "gpt-4",
-          id: "gpt-4",
+          name: "gpt-5.6-sol",
+          id: "gpt-5.6-sol",
           object: "model",
-          created: 1687882411,
+          created: 1677610602,
           owned_by: "openai",
           organization: "OpenAi",
         },
         {
-          name: "gpt-4-turbo",
-          id: "gpt-4-turbo",
+          name: "gpt-5.6-terra",
+          id: "gpt-5.6-terra",
           object: "model",
-          created: 1712361441,
-          owned_by: "system",
-          organization: "OpenAi",
-        },
-        {
-          name: "gpt-4-32k",
-          id: "gpt-4-32k",
-          object: "model",
-          created: 1687979321,
+          created: 1677610602,
           owned_by: "openai",
           organization: "OpenAi",
         },
         {
-          name: "gpt-3.5-turbo-16k",
-          id: "gpt-3.5-turbo-16k",
+          name: "gpt-5.6-luna",
+          id: "gpt-5.6-luna",
           object: "model",
-          created: 1683758102,
-          owned_by: "openai-internal",
+          created: 1677610602,
+          owned_by: "openai",
           organization: "OpenAi",
         },
       ];
@@ -682,9 +694,18 @@ async function getMistralModels(apiKey = null) {
   });
   const models = await openai.models
     .list()
-    .then((results) =>
-      results.data.filter((model) => !model.id.includes("embed"))
-    )
+    .then((results) => {
+      // Every alias of a model is listed as its own entry sharing the model's
+      // `name`, so only one entry per name is kept - the canonical id when listed.
+      const chatModels = new Map();
+      for (const model of results.data) {
+        if (!model.capabilities?.completion_chat) continue;
+        const name = model.name || model.id;
+        if (chatModels.has(name) && model.id !== name) continue;
+        chatModels.set(name, { id: model.id, name: model.id });
+      }
+      return Array.from(chatModels.values());
+    })
     .catch((e) => {
       console.error(`Mistral:listModels`, e.message);
       return [];
@@ -807,13 +828,13 @@ async function getDeepSeekModels(apiKey = null) {
       console.error(`DeepSeek:listModels`, e.message);
       return [
         {
-          id: "deepseek-chat",
-          name: "deepseek-chat",
+          id: "deepseek-flash",
+          name: "deepseek-flash",
           organization: "deepseek",
         },
         {
-          id: "deepseek-reasoner",
-          name: "deepseek-reasoner",
+          id: "deepseek-v4-pro",
+          name: "deepseek-v4-pro",
           organization: "deepseek",
         },
       ];

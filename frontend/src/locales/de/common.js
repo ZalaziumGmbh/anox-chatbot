@@ -294,6 +294,10 @@ const TRANSLATIONS = {
         max: "Maximal",
       },
     },
+    token_limit_reached:
+      "Die Antwort hat das maximale Limit an Ausgabe-Token erreicht. Erhöhen Sie die maximale Anzahl an Ausgabe-Token des Modells, um längere Antworten zu ermöglichen.",
+    no_response: "Das Modell hat nicht geantwortet.",
+    agent_session_exited: "Sie haben die Agentensitzung beendet.",
   },
   "vector-workspace": {
     identifier: "Vektordatenbank-Identifikator",
@@ -866,6 +870,12 @@ const TRANSLATIONS = {
       title: "Branding & Whitelabeling",
       description:
         "Individualisieren Sie Ihre AnythingLLM-Instanz durch eigenes Branding.",
+      tabs: {
+        identity: "Identität",
+        colors: "Farben",
+        sidebar: "Seitenleiste",
+        browser: "Browser",
+      },
     },
     chat: {
       title: "Chat",
@@ -949,6 +959,36 @@ const TRANSLATIONS = {
         description:
           "Deaktivieren Sie das automatische Scrollen zum Ende des Chats, wenn neue Nachrichten empfangen werden.",
       },
+      palette: {
+        title: "Farbpalette",
+        description:
+          "Wählen Sie eine Farbpalette. Diese gilt sowohl für den hellen als auch für den dunklen Modus.",
+        enforced:
+          "Ihr Administrator hat die Farbpalette für diese Instanz festgelegt.",
+        "default-badge": "Standard",
+      },
+      "instance-palettes": {
+        title: "Farbpaletten",
+        description:
+          "Klicken Sie auf eine Farbpalette, um sie für alle Benutzer dieser Instanz als Standard festzulegen. Benutzerdefinierte Farbpaletten bestehen aus einer Hauptfarbe, die Hintergrund, Seitenleiste und Inhalt einfärbt, sowie einer Akzentfarbe für Schaltflächen und Links.",
+        new: "Neue Farbpalette",
+        edit: "Farbpalette bearbeiten",
+        delete: "Palette löschen",
+        name: "Palettenname",
+        "name-required": "Geben Sie der Farbpalette einen Namen.",
+        colors: {
+          main: "Hauptfarbe",
+          accent: "Akzentfarbe",
+        },
+        "preview-note":
+          "Änderungen werden in der gesamten App als Vorschau angezeigt und beim Klick auf „Fertig“ gespeichert.",
+        done: "Fertig",
+        cancel: "Abbrechen",
+        enforce: "Die Standard-Farbpalette durchsetzen",
+        "enforce-description":
+          "Alle Benutzer dieser Instanz verwenden die Standard-Farbpalette und können sie nicht ändern.",
+        "save-failed": "Fehler beim Speichern der Farbpaletten: {{error}}",
+      },
     },
   },
   api: {
@@ -1004,6 +1044,11 @@ const TRANSLATIONS = {
         model_type: "Art des Modells",
         default: "Standard",
         reasoning: "Reasoning",
+        agent_api: "Agenten-API",
+        agent_api_tooltip:
+          "Die API, die für Agentenaufrufe verwendet wird. Behalten Sie Chat Completions bei, es sei denn, Ihre Bereitstellung erfordert die Responses API (z. B. GPT-6 mit Tools). Nicht jedes Modell und nicht jede Region unterstützt die Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'Wenn Ihre Bereitstellung ein Reasoning-Modell verwendet (z. B. o1, o1-mini, o3-mini usw.), setzen Sie dies auf "Reasoning". Andernfalls können Ihre Chat-Anfragen fehlschlagen.',
       },
@@ -1234,10 +1279,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Dokumente",
       "data-connectors": "Datenverbindungen",
-      "desktop-only":
-        "Diese Einstellungen können nur auf einem Desktop-Gerät bearbeitet werden. Bitte rufen Sie diese Seite auf Ihrem Desktop auf, um fortzufahren.",
-      dismiss: "Schließen",
-      editing: "Bearbeite",
     },
     directory: {
       "my-documents": "Meine Dokumente",
@@ -1259,6 +1300,24 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} Dokumente",
       "search-results_one": "{{count}} Ergebnis",
       "search-results_other": "{{count}} Ergebnisse",
+      "in-workspace": "Im Arbeitsbereich",
+      "upload-files": "Dateien hochladen",
+      "add-link": "Link hinzufügen",
+      "selected-count_one": "{{count}} ausgewählt",
+      "selected-count_other": "{{count}} ausgewählt",
+      "move-to-folder": "Zum Ordner verschieben",
+      "ready-to-embed_one": "Datei {{count}} ist bereit, eingebettet zu werden",
+      "ready-to-embed_other":
+        "{{count}} Dateien sind bereit, in den Inhalt einzufügen",
+      "add-to-queue": "Zum Warenkorb hinzufügen",
+      staged: "Bereit zum Einfügen",
+      pinned: "Markiert",
+      watching: "Zusehen",
+      pin: "Zum Arbeitsbereich hinzufügen",
+      unpin: "Von der Arbeitsfläche entfernen",
+      watch: "Beachten Sie Veränderungen",
+      unwatch: "Hören Sie auf, nach Veränderungen zu suchen.",
+      "remove-from-workspace": "Aus dem Arbeitsbereich entfernen",
     },
     upload: {
       "processor-offline": "Dokumentenprozessor nicht verfügbar",
@@ -1414,6 +1473,36 @@ const TRANSLATIONS = {
       batch_submit_all: "Alle Dokumente einreichen",
       batch_next: "Nächster",
       answer_skipped: "[Benutzer übersprungen]",
+      email: {
+        send_title: "E-Mail senden",
+        reply_title: "Antwort senden",
+        draft_title: "Entwurf erstellen",
+        draft_reply_title: "Antwortentwurf erstellen",
+        update_draft_title: "Entwurf aktualisieren",
+        send_draft_title: "Entwurf senden",
+        via_provider: "über {{provider}}",
+        to: "An:",
+        subject: "Betreff:",
+        add_recipient: "Empfänger hinzufügen",
+        remove_recipient: "{{email}} entfernen",
+        edit: "Bearbeiten",
+        done: "Fertig",
+        deny: "Ablehnen",
+        sent_to: "An {{recipients}}",
+        sent: "Gesendet",
+        saved_to: "Entwurf gespeichert · An {{recipients}}",
+        saved: "Entwurf gespeichert",
+        attachment_one: "{{count}} Anhang",
+        attachment_other: "{{count}} Anhänge",
+        not_sent_denied:
+          "Nicht gesendet · der Agent wurde angewiesen aufzuhören",
+        not_sent_timeout: "Nicht gesendet · keine rechtzeitige Antwort",
+        not_saved_denied:
+          "Nicht gespeichert · der Agent wurde angewiesen aufzuhören",
+        not_saved_timeout: "Nicht gespeichert · keine rechtzeitige Antwort",
+        show_preview: "E-Mail anzeigen",
+        hide_preview: "E-Mail ausblenden",
+      },
     },
     custom_skills: "Individuelle Fähigkeiten",
     agent_flows: "Datenströme",

@@ -257,6 +257,10 @@ const TRANSLATIONS = {
         max: "Maksimum",
       },
     },
+    token_limit_reached:
+      "Cevap, maksimum çıktı token limitine ulaştı. Modelin maksimum çıktı token sayısını artırarak daha uzun cevaplar almayı sağlayın.",
+    no_response: "Model yanıt veremedi.",
+    agent_session_exited: "Ajan oturumunu sonlandırdınız.",
   },
   "vector-workspace": {
     identifier: "Vektör veritabanı tanımlayıcısı",
@@ -762,7 +766,7 @@ const TRANSLATIONS = {
       "start-server": "MCP sunucusunu başlatın",
       "delete-server": "MCP sunucusunu sil",
       "tool-count-warning":
-        "Bu MCP sunucusu, <b> özelliklerini etkinleştirmiş durumda ve bu özellikler her etkileşimde bağlamı tüketebilir. </b> Bağlamı korumak için istenmeyen özellikleri devre dışı bırakmayı düşünebilirsiniz.",
+        "Bu MCP sunucusunda <b>{{count}} araç etkin</b> ve bu araçlar her sohbette bağlam tüketir.<br />Bağlamı korumak için istenmeyen araçları devre dışı bırakmayı düşünebilirsiniz.",
       "startup-command": "Başlangıç Komutu",
       command: "Emir",
       arguments: "Tartışmalar",
@@ -869,6 +873,11 @@ const TRANSLATIONS = {
         model_type: "Model Türü",
         default: "Varsayılan",
         reasoning: "Mantıksal",
+        agent_api: "Ajan API'si",
+        agent_api_tooltip:
+          "Ajan çağrıları için kullanılan API. Dağıtımınız Responses API gerektirmiyorsa (ör. araçlarla GPT-6) Chat Completions'ı koruyun. Her model veya bölge Responses API'yi desteklemez.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'Dağıtımınız bir mantıksal model (o1, o1-mini, o3-mini vb.) kullanıyorsa, bunu "Mantıksal" olarak ayarlayın. Aksi takdirde sohbet istekleriniz başarısız olabilir.',
       },
@@ -1085,10 +1094,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Belgeler",
       "data-connectors": "Veri Bağlayıcıları",
-      "desktop-only":
-        "Bu ayarları düzenlemek yalnızca masaüstü cihazda mümkündür. Devam etmek için lütfen bu sayfaya masaüstünüzden erişin.",
-      dismiss: "Kapat",
-      editing: "Düzenleniyor",
     },
     directory: {
       "my-documents": "Belgelerim",
@@ -1110,6 +1115,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} belgeleri",
       "search-results_one": "{{count}}' sonucu",
       "search-results_other": "{{count}} sonuçları",
+      "in-workspace": "Ofis ortamında",
+      "upload-files": "Dosyaları yükle",
+      "add-link": "Bağlantıyı ekle",
+      "selected-count_one": "{{count}} seçildi",
+      "selected-count_other": "{{count}} seçildi",
+      "move-to-folder": "Klasöre taşı",
+      "ready-to-embed_one": "{{count}} dosyası, yerleştirme için hazır.",
+      "ready-to-embed_other": "{{count}} dosyaları, yerleştirme için hazır",
+      "add-to-queue": "Sepete ekle",
+      staged: "Entegre edilmeye hazırdır",
+      pinned: "Belirgin",
+      watching: "İzlemek",
+      pin: "Çalışma alanına ekle",
+      unpin: "Çalışma alanından kaldır",
+      watch: "Değişimleri takip edin",
+      unwatch: "Değişiklikleri takip etmeyi durdurun.",
+      "remove-from-workspace": "Çalışma alanından çıkarın",
     },
     upload: {
       "processor-offline": "Belge İşleyici Kullanılamıyor",
@@ -1276,6 +1298,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Tümünü gönder",
       batch_next: "Sonra",
       answer_skipped: "[Kullanıcı atladı]",
+      email: {
+        send_title: "E-posta gönder",
+        reply_title: "Yanıt gönder",
+        draft_title: "Taslak oluştur",
+        draft_reply_title: "Yanıt taslağı oluştur",
+        update_draft_title: "Taslağı güncelle",
+        send_draft_title: "Taslağı gönder",
+        via_provider: "{{provider}} üzerinden",
+        to: "Kime:",
+        subject: "Konu:",
+        add_recipient: "Alıcı ekle",
+        remove_recipient: "{{email}} adresini kaldır",
+        edit: "Düzenle",
+        done: "Bitti",
+        deny: "Reddet",
+        sent_to: "Kime: {{recipients}}",
+        sent: "Gönderildi",
+        saved_to: "Taslak kaydedildi · Kime: {{recipients}}",
+        saved: "Taslak kaydedildi",
+        attachment_one: "{{count}} ek",
+        attachment_other: "{{count}} ek",
+        not_sent_denied: "Gönderilmedi · ajana durması söylendi",
+        not_sent_timeout: "Gönderilmedi · zamanında yanıt verilmedi",
+        not_saved_denied: "Kaydedilmedi · ajana durması söylendi",
+        not_saved_timeout: "Kaydedilmedi · zamanında yanıt verilmedi",
+        show_preview: "E-postayı göster",
+        hide_preview: "E-postayı gizle",
+      },
     },
     custom_skills: "Özel Beceri",
     agent_flows: "Ajans Akışları",
@@ -1369,6 +1419,12 @@ const TRANSLATIONS = {
       title: "Marka & Beyaz Etiketleme",
       description:
         "AnythingLLM örneğinizi özel markalamayla beyaz etiketleyin.",
+      tabs: {
+        identity: "Kimlik",
+        colors: "Renkler",
+        sidebar: "Kenar çubuğu",
+        browser: "Tarayıcı",
+      },
     },
     chat: {
       title: "Sohbet",
@@ -1451,6 +1507,35 @@ const TRANSLATIONS = {
         title: "Otomatik kaydırma özelliğini devre dışı bırak",
         description:
           "Yeni mesajlar aldığınızda sohbetin otomatik olarak en alttaki bölüme kaydırmasını devre dışı bırakın.",
+      },
+      palette: {
+        title: "Renk paleti",
+        description:
+          "Bir renk paleti seçin. Bu, hem açık hem de koyu mod için geçerlidir.",
+        enforced: "Yöneticiniz bu örnek için renk paletini belirledi.",
+        "default-badge": "Varsayılan",
+      },
+      "instance-palettes": {
+        title: "Renk paletleri",
+        description:
+          "Bir paleti, bu örnekteki herkes için varsayılan yapmak üzere tıklayın. Özel paletler; arka planı, kenar çubuğunu ve içeriği renklendiren bir ana renk ile düğmeler ve bağlantılar için bir vurgu renginden oluşur.",
+        new: "Yeni palet",
+        edit: "Paleti düzenle",
+        delete: "Paleti sil",
+        name: "Palet adı",
+        "name-required": "Palete bir ad verin.",
+        colors: {
+          main: "Ana renk",
+          accent: "Vurgu rengi",
+        },
+        "preview-note":
+          'Değişiklikler tüm uygulamada önizlenir ve "Tamam" düğmesine tıkladığınızda kaydedilir.',
+        done: "Tamam",
+        cancel: "İptal et",
+        enforce: "Varsayılan renk paletini uygulayın",
+        "enforce-description":
+          "Bu örnekteki herkes varsayılan paleti kullanır ve değiştiremez.",
+        "save-failed": "Renk paletleri kaydedilemedi: {{error}}",
       },
     },
   },
@@ -1905,8 +1990,9 @@ const TRANSLATIONS = {
       "llm-section-label":
         "LLM kuralları — eğer hiçbir hesaplanmış kural eşleşmiyorsa, toplu olarak değerlendirilir.",
       "llm-rule-body":
-        'Ardından "<desc>" içindeki "{{description}}" öğesini eşleştirin ve ardından <route>\'ye yönlendirin.',
-      "calculated-no-conditions": "Şart yok — <route>'a giden rota",
+        '<desc>"{{description}}"</desc> ile eşleşirse rotayı <route>{{route}}</route> olarak belirle.',
+      "calculated-no-conditions":
+        "Şart yok — rotayı <route>{{route}}</route> olarak belirle",
       "calculated-single-condition":
         'Eğer <prop> {{property}} </prop> {{comparator}} <val> "{{value}}" </val> ise, rotayı <route> {{route}} </route> olarak belirle.',
       "calculated-multi-condition":

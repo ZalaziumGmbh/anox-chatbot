@@ -255,6 +255,10 @@ const TRANSLATIONS = {
         max: "最大",
       },
     },
+    token_limit_reached:
+      "応答が最大出力トークン数の上限に達しました。より長い応答を生成するには、モデルの最大出力トークン数を増やしてください。",
+    no_response: "モデルが応答できませんでした。",
+    agent_session_exited: "エージェントセッションを終了しました。",
   },
   "vector-workspace": {
     identifier: "ベクターデータベース識別子",
@@ -735,7 +739,7 @@ const TRANSLATIONS = {
       "start-server": "MCP サーバーを開始する",
       "delete-server": "MCP サーバーを削除",
       "tool-count-warning":
-        "このMCPサーバーには、<b>のツールが有効になっており、これらはチャットのコンテキストを消費します</b>。コンテキストを節約するために、不要なツールを無効にすることを検討してください。",
+        "このMCPサーバーでは<b>{{count}}個のツールが有効</b>になっており、すべてのチャットでコンテキストを消費します。<br />コンテキストを節約するために、不要なツールを無効にすることを検討してください。",
       "startup-command": "起動コマンド",
       command: "指示",
       arguments: "議論",
@@ -842,6 +846,11 @@ const TRANSLATIONS = {
         model_type: "モデルの種類",
         default: "デフォルト",
         reasoning: "理由",
+        agent_api: "エージェント API",
+        agent_api_tooltip:
+          "エージェント呼び出しに使用する API です。デプロイで Responses API が必要な場合（例: ツールを使う GPT-6）を除き、Chat Completions のままにしてください。すべてのモデルやリージョンが Responses API に対応しているわけではありません。",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           "もし、あなたのシステムが推論モデル（o1、o1-mini、o3-miniなど）を使用している場合、この設定を「推論」に設定してください。そうでない場合、チャットの要求が失敗する可能性があります。",
       },
@@ -1052,10 +1061,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "ドキュメント",
       "data-connectors": "データコネクタ",
-      "desktop-only":
-        "これらの設定の編集はデスクトップ端末のみ対応しています。デスクトップでこのページにアクセスしてください。",
-      dismiss: "閉じる",
-      editing: "編集中",
     },
     directory: {
       "my-documents": "マイドキュメント",
@@ -1077,6 +1082,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} に関する書類",
       "search-results_one": "{{count}} の結果",
       "search-results_other": "{{count}} の結果",
+      "in-workspace": "オフィス環境",
+      "upload-files": "ファイルのアップロード",
+      "add-link": "リンクを追加する",
+      "selected-count_one": "{{count}} が選択されました",
+      "selected-count_other": "{{count}} が選択されました",
+      "move-to-folder": "フォルダに移動する",
+      "ready-to-embed_one": "{{count}} ファイルが埋め込み準備完了",
+      "ready-to-embed_other": "{{count}} ファイルが埋め込み準備完了",
+      "add-to-queue": "キューに追加",
+      staged: "埋め込む準備ができました",
+      pinned: "固定",
+      watching: "鑑賞",
+      pin: "ワークスペースにピン留めする",
+      unpin: "ワークスペースから削除",
+      watch: "変更に注意してください",
+      unwatch: "変更の兆候を探すのをやめる",
+      "remove-from-workspace": "作業スペースから取り出す",
     },
     upload: {
       "processor-offline": "ドキュメント処理機能が利用できません",
@@ -1245,6 +1267,34 @@ const TRANSLATIONS = {
       batch_submit_all: "すべてを提出",
       batch_next: "次",
       answer_skipped: "[ユーザーがこの項目をスキップしました]",
+      email: {
+        send_title: "メールを送信",
+        reply_title: "返信を送信",
+        draft_title: "下書きを作成",
+        draft_reply_title: "返信の下書きを作成",
+        update_draft_title: "下書きを更新",
+        send_draft_title: "下書きを送信",
+        via_provider: "{{provider}} 経由",
+        to: "宛先:",
+        subject: "件名:",
+        add_recipient: "宛先を追加",
+        remove_recipient: "{{email}} を削除",
+        edit: "編集",
+        done: "完了",
+        deny: "拒否",
+        sent_to: "宛先: {{recipients}}",
+        sent: "送信済み",
+        saved_to: "下書きを保存しました · 宛先: {{recipients}}",
+        saved: "下書きを保存しました",
+        attachment_one: "添付ファイル {{count}} 件",
+        attachment_other: "添付ファイル {{count}} 件",
+        not_sent_denied: "未送信 · エージェントに停止を指示しました",
+        not_sent_timeout: "未送信 · 時間内に応答がありませんでした",
+        not_saved_denied: "未保存 · エージェントに停止を指示しました",
+        not_saved_timeout: "未保存 · 時間内に応答がありませんでした",
+        show_preview: "メールを表示",
+        hide_preview: "メールを非表示",
+      },
     },
     custom_skills: "カスタマイズ可能なスキル",
     agent_flows: "エージェント間の流れ",
@@ -1339,6 +1389,12 @@ const TRANSLATIONS = {
       title: "ブランディングとホワイトレーベル化",
       description:
         "AnythingLLMインスタンスを、独自のブランドでカスタマイズしてください。",
+      tabs: {
+        identity: "アイデンティティ",
+        colors: "カラー",
+        sidebar: "サイドバー",
+        browser: "ブラウザ",
+      },
     },
     chat: {
       title: "チャット",
@@ -1421,6 +1477,36 @@ const TRANSLATIONS = {
         title: "自動スクロール機能を無効にする",
         description:
           "新しいメッセージを受信した際に、チャットを自動的に最後までスクロールする機能を停止します。",
+      },
+      palette: {
+        title: "カラーパレット",
+        description:
+          "色合いを選択してください。これは、ライトモードとダークモードの両方に適用されます。",
+        enforced:
+          "管理者は、このインスタンス用のカラーパレットを設定しています。",
+        "default-badge": "デフォルト",
+      },
+      "instance-palettes": {
+        title: "カラーパレット",
+        description:
+          "パレットをクリックすると、このインスタンスのすべてのユーザーでデフォルト設定になります。カスタムパレットは、背景、サイドバー、コンテンツの色を調整するためのメインカラーと、ボタンやリンクの色を強調するためのアクセントカラーで構成されています。",
+        new: "新しいカラーパレット",
+        edit: "パレットを編集",
+        delete: "パレットを削除",
+        name: "パレットの名前",
+        "name-required": "パレットに名前を付けてください。",
+        colors: {
+          main: "メインカラー",
+          accent: "アクセントカラー",
+        },
+        "preview-note":
+          "変更はアプリ全体でプレビューされ、「完了」をクリックすると保存されます。",
+        done: "完了",
+        cancel: "キャンセル",
+        enforce: "デフォルトのカラーパレットを適用する",
+        "enforce-description":
+          "このインスタンスでは、すべてのユーザーがデフォルトのカラーパレットを使用し、変更することはできません。",
+        "save-failed": "カラーパレットの保存に失敗しました：{{error}}",
       },
     },
   },
@@ -1882,13 +1968,13 @@ const TRANSLATIONS = {
       "llm-section-label":
         "LLMのルール—計算されたルールに一致しない場合に、まとめて評価",
       "llm-rule-body":
-        "次に、<desc>「{{description}}」</desc> にマッチし、その後、<route>へルーティングします。",
+        "<desc>「{{description}}」</desc> にマッチした場合、<route>{{route}}</route> へルーティングします。",
       "calculated-no-conditions":
-        "条件なし—ルート：<route>へ、{{route}}、</route>",
+        "条件なし — <route>{{route}}</route> へルーティング",
       "calculated-single-condition":
-        'もし <prop>が条件{{property}}、</prop>が条件{{comparator}}、そして<val>が条件 "{{value}}"、</val>である場合、<route>へ移動する',
+        'もし <prop>{{property}}</prop> {{comparator}} <val>"{{value}}"</val> の場合、<route>{{route}}</route> へルーティングします',
       "calculated-multi-condition":
-        "もし、[{{quantifier}}]が[<cond>]である場合、[{{conditions}}]、[</cond>]を通過して、[<route>]、[{{route}}]、[</route>]へ移動する。",
+        "<cond>{{conditions}}</cond> の{{quantifier}}に一致する場合、<route>{{route}}</route> へルーティングします",
       "comparator-contains": "これには",
       "comparator-matches": "試合",
       "comparator-between": "間、間隔",
@@ -1897,7 +1983,7 @@ const TRANSLATIONS = {
       "aria-drag-to-reorder": "ドラッグして並び順を変更",
       "aria-edit-rule": "編集規則",
       "aria-delete-rule": "ルールを削除する",
-      "quantifier-any": "何でも",
+      "quantifier-any": "いずれか",
       "quantifier-all": "すべて",
     },
     "rule-form": {
@@ -1998,7 +2084,7 @@ const TRANSLATIONS = {
       "invalid-model": "無効なモデルの選択",
       "routed-to": "<route>、{{model}}、</route> 宛にルーティング",
       "routed-to-rule":
-        "<route>～</route>を経由して、<rule>～</rule>へルーティング",
+        "<rule>{{ruleTitle}}</rule> により <route>{{model}}</route> へルーティング",
     },
   },
   imageGeneration: {

@@ -1,21 +1,13 @@
 import PreLoader from "@/components/Preloader";
 import WorkspaceFileRow from "./WorkspaceFileRow";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import Modal, {
   ModalHeader,
   ModalBody,
   ModalFooter,
   ModalPrimaryButton,
 } from "@/components/lib/Modal";
-import {
-  Eye,
-  PushPin,
-  CheckCircle,
-  XCircle,
-  CircleNotch,
-  Clock,
-  X,
-} from "@phosphor-icons/react";
+import { Eye, PushPin } from "@phosphor-icons/react";
 import { SEEN_DOC_PIN_ALERT, SEEN_WATCH_ALERT } from "@/utils/constants";
 import paths from "@/utils/paths";
 import { Link } from "react-router-dom";
@@ -23,8 +15,14 @@ import Workspace from "@/models/workspace";
 import { Tooltip } from "react-tooltip";
 import { safeJsonParse } from "@/utils/request";
 import { useTranslation } from "react-i18next";
-import { middleTruncate } from "@/utils/directories";
 import { useEmbeddingProgress } from "@/EmbeddingProgressContext";
+import EmbeddingFileRow from "@/components/EmbeddingFileRow";
+import MobileWorkspaceDirectory from "./MobileWorkspaceDirectory";
+import {
+  rowsBetween,
+  isSelectAllShortcut,
+  isClearSelectionKey,
+} from "@/utils/directories";
 
 function WorkspaceDirectory({
   workspace,
@@ -38,6 +36,7 @@ function WorkspaceDirectory({
   hasChanges,
   saveChanges,
   movedItems,
+  variant = "default",
 }) {
   const { t } = useTranslation();
   const { embeddingProgressMap, removeQueuedFile } = useEmbeddingProgress();
@@ -48,17 +47,54 @@ function WorkspaceDirectory({
     0
   );
 
-  const toggleSelection = (item) => {
+  // Staged for embedding first, then pinned, then the rest.
+  const orderedFiles = useMemo(() => {
+    const isMoved = (item) =>
+      movedItems.some((movedItem) => movedItem.id === item.id);
+    const isPinned = (item) => item.pinnedWorkspaces?.includes(workspace.id);
+    return files.items
+      .flatMap((folder) => folder.items.map((item) => ({ item, folder })))
+      .sort((a, b) => {
+        if (isMoved(a.item) && !isMoved(b.item)) return -1;
+        if (!isMoved(a.item) && isMoved(b.item)) return 1;
+        if (isPinned(a.item) && !isPinned(b.item)) return -1;
+        if (!isPinned(a.item) && isPinned(b.item)) return 1;
+        return 0;
+      });
+  }, [files, movedItems, workspace.id]);
+  const rangeAnchor = useRef(null);
+
+  const setItems = (items, on) => {
     setSelectedItems((prevSelectedItems) => {
       const newSelectedItems = { ...prevSelectedItems };
-      if (newSelectedItems[item.id]) {
-        delete newSelectedItems[item.id];
-      } else {
-        newSelectedItems[item.id] = true;
+      for (const item of items) {
+        if (on) newSelectedItems[item.id] = true;
+        else delete newSelectedItems[item.id];
       }
       return newSelectedItems;
     });
   };
+
+  const handleRowClick = (item, event) => {
+    const anchor = rangeAnchor.current;
+    const range =
+      event.shiftKey && anchor
+        ? rowsBetween(
+            orderedFiles.map((row) => row.item),
+            anchor,
+            item.id
+          )
+        : null;
+    if (range) return setItems(range, !!selectedItems[anchor]);
+    rangeAnchor.current = item.id;
+    setItems([item], !selectedItems[item.id]);
+  };
+
+  const selectAll = () =>
+    setItems(
+      files.items.flatMap((folder) => folder.items),
+      true
+    );
 
   const toggleSelectAll = () => {
     const allItems = files.items.flatMap((folder) => folder.items);
@@ -66,19 +102,29 @@ function WorkspaceDirectory({
     if (allSelected) {
       setSelectedItems({});
     } else {
-      const newSelectedItems = {};
-      allItems.forEach((item) => {
-        newSelectedItems[item.id] = true;
-      });
-      setSelectedItems(newSelectedItems);
+      selectAll();
     }
   };
 
-  const removeSelectedItems = async () => {
+  const handleKeyDown = (event) => {
+    if (hasChanges) return;
+    if (isClearSelectionKey(event) && Object.keys(selectedItems).length > 0) {
+      // Otherwise the modal's Escape handler closes the modal.
+      event.stopPropagation();
+      return setSelectedItems({});
+    }
+    if (!isSelectAllShortcut(event)) return;
+    event.preventDefault();
+    selectAll();
+  };
+
+  const removeSelectedItems = () => removeItems(Object.keys(selectedItems));
+
+  const removeItems = async (itemIds) => {
     setLoading(true);
     setLoadingMessage("Removing selected files from workspace");
 
-    const itemsToRemove = Object.keys(selectedItems).map((itemId) => {
+    const itemsToRemove = itemIds.map((itemId) => {
       const folder = files.items.find((f) =>
         f.items.some((i) => i.id === itemId)
       );
@@ -105,6 +151,35 @@ function WorkspaceDirectory({
     setSelectedItems({});
     saveChanges(e);
   };
+
+  if (variant === "mobile")
+    return (
+      <>
+        <MobileWorkspaceDirectory
+          workspace={workspace}
+          orderedFiles={orderedFiles}
+          loading={loading}
+          loadingMessage={loadingMessage}
+          embeddingProgress={embeddingProgress}
+          onRemoveQueued={(filename) =>
+            removeQueuedFile(workspace.slug, filename)
+          }
+          hasChanges={hasChanges}
+          movedItems={movedItems}
+          selectedItems={selectedItems}
+          allSelected={
+            orderedFiles.length > 0 &&
+            orderedFiles.every(({ item }) => selectedItems[item.id])
+          }
+          onToggleItem={(item) => setItems([item], !selectedItems[item.id])}
+          onToggleSelectAll={toggleSelectAll}
+          onRemoveItems={removeItems}
+          onSave={handleSaveChanges}
+        />
+        <PinAlert />
+        <DocumentWatchAlert />
+      </>
+    );
 
   if (loading) {
     return (
@@ -190,7 +265,12 @@ function WorkspaceDirectory({
               highlightWorkspace ? "border-4 border-cyan-300/80 z-[999]" : ""
             }`}
           />
-          <div className="relative w-full h-full bg-theme-settings-input-bg rounded-2xl overflow-hidden border border-theme-modal-border">
+          {/* Focusable so shortcuts apply to the last-clicked panel. */}
+          <div
+            className="relative w-full h-full bg-theme-settings-input-bg rounded-2xl overflow-hidden border border-theme-modal-border outline-none focus-within:border-cyan-300/80"
+            tabIndex={-1}
+            onKeyDown={handleKeyDown}
+          >
             <div className="text-white/80 text-xs grid grid-cols-12 py-2 px-3.5 border-b border-white/20 light:border-theme-modal-border bg-theme-settings-input-bg sticky top-0 z-10">
               <div className="col-span-10 flex items-center gap-x-[4px]">
                 {!hasChanges &&
@@ -227,32 +307,25 @@ function WorkspaceDirectory({
                 </p>
               )}
             </div>
-            <div className="overflow-y-auto h-[calc(100%-40px)]">
-              {files.items.some((folder) => folder.items.length > 0) ||
-              movedItems.length > 0 ? (
-                <RenderFileRows
-                  files={files}
-                  movedItems={movedItems}
-                  workspace={workspace}
-                >
-                  {({ item, folder }) => (
-                    <WorkspaceFileRow
-                      key={item.id}
-                      item={item}
-                      folderName={folder.name}
-                      workspace={workspace}
-                      setLoading={setLoading}
-                      setLoadingMessage={setLoadingMessage}
-                      fetchKeys={fetchKeys}
-                      hasChanges={hasChanges}
-                      movedItems={movedItems}
-                      selected={selectedItems[item.id]}
-                      toggleSelection={() => toggleSelection(item)}
-                      disableSelection={hasChanges}
-                      setSelectedItems={setSelectedItems}
-                    />
-                  )}
-                </RenderFileRows>
+            <div className="overflow-y-auto h-[calc(100%-40px)] select-none">
+              {orderedFiles.length > 0 ? (
+                orderedFiles.map(({ item, folder }) => (
+                  <WorkspaceFileRow
+                    key={item.id}
+                    item={item}
+                    folderName={folder.name}
+                    workspace={workspace}
+                    setLoading={setLoading}
+                    setLoadingMessage={setLoadingMessage}
+                    fetchKeys={fetchKeys}
+                    hasChanges={hasChanges}
+                    movedItems={movedItems}
+                    selected={selectedItems[item.id]}
+                    toggleSelection={(event) => handleRowClick(item, event)}
+                    disableSelection={hasChanges}
+                    setSelectedItems={setSelectedItems}
+                  />
+                ))
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <p className="text-white text-opacity-40 text-sm font-medium">
@@ -427,31 +500,6 @@ const DocumentWatchAlert = memo(() => {
   );
 });
 
-function RenderFileRows({ files, movedItems, children, workspace }) {
-  function sortMovedItemsAndFiles(a, b) {
-    const aIsMovedItem = movedItems.some((movedItem) => movedItem.id === a.id);
-    const bIsMovedItem = movedItems.some((movedItem) => movedItem.id === b.id);
-    if (aIsMovedItem && !bIsMovedItem) return -1;
-    if (!aIsMovedItem && bIsMovedItem) return 1;
-
-    // Sort pinned items to the top
-    const aIsPinned = a.pinnedWorkspaces?.includes(workspace.id);
-    const bIsPinned = b.pinnedWorkspaces?.includes(workspace.id);
-    if (aIsPinned && !bIsPinned) return -1;
-    if (!aIsPinned && bIsPinned) return 1;
-
-    return 0;
-  }
-
-  return files.items
-    .flatMap((folder) => folder.items)
-    .sort(sortMovedItemsAndFiles)
-    .map((item) => {
-      const folder = files.items.find((f) => f.items.includes(item));
-      return children({ item, folder });
-    });
-}
-
 /**
  * Tooltips for the workspace directory components. Renders when the workspace directory is shown
  * or updated so that tooltips are attached as the items are changed.
@@ -503,123 +551,6 @@ function WorkspaceDocumentTooltips() {
         className="tooltip invert !text-xs"
       />
     </>
-  );
-}
-
-/**
- * @param {string} filename
- */
-const getDisplayName = (filename) => {
-  const base = filename.split("/").pop() || filename;
-  return base.replace(
-    /-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.json$/,
-    ""
-  );
-};
-
-const STATUS_STYLES = {
-  pending: {
-    icon: (
-      <Clock
-        size={16}
-        className="text-slate-100 light:text-slate-900/40 shrink-0"
-        weight="regular"
-      />
-    ),
-    textColor: "text-slate-100 light:text-slate-900/70",
-    label: "Queued",
-  },
-  embedding: {
-    icon: (
-      <CircleNotch
-        size={16}
-        className="text-slate-100 light:text-slate-900/40 animate-spin shrink-0"
-        weight="bold"
-      />
-    ),
-    textColor: "text-slate-100 light:text-slate-900/70",
-    label: "Embedding",
-  },
-  complete: {
-    icon: (
-      <CheckCircle
-        size={16}
-        className="text-green-400 light:text-green-600 shrink-0"
-        weight="fill"
-      />
-    ),
-    textColor: "text-green-400 light:text-green-600",
-    label: "Complete",
-  },
-  failed: {
-    icon: (
-      <XCircle
-        size={16}
-        className="text-red-400 light:text-red-600 shrink-0"
-        weight="fill"
-      />
-    ),
-    textColor: "text-red-400 light:text-red-600",
-    label: "Failed",
-  },
-};
-
-function EmbeddingFileRow({ filename, status: fileStatus, onRemove }) {
-  const { status, chunksProcessed = 0, totalChunks = 0 } = fileStatus;
-  const displayName = getDisplayName(filename);
-  const isEmbedding = status === "embedding";
-  const pct =
-    isEmbedding && totalChunks > 0
-      ? Math.round((chunksProcessed / totalChunks) * 100)
-      : 0;
-
-  return (
-    <div className="text-slate-100 light:text-slate-900 text-xs grid grid-cols-12 py-2 pl-3.5 pr-3.5 h-[34px] items-center border-b border-white/5">
-      <div className="col-span-7 flex items-center gap-x-2 overflow-hidden">
-        {STATUS_STYLES[status]?.icon || STATUS_STYLES.pending.icon}
-        <p
-          className={`whitespace-nowrap overflow-hidden text-ellipsis ${
-            status === "failed" ? "text-red-400" : ""
-          }`}
-          title={displayName}
-        >
-          {middleTruncate(displayName, 40)}
-        </p>
-      </div>
-      <div className="col-span-5 flex justify-end items-center gap-x-2">
-        {isEmbedding ? (
-          <div className="flex items-center gap-x-2 w-full justify-end">
-            <div className="w-20 h-[1.5px] bg-white/10 light:bg-sky-900/10 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-white light:bg-sky-400 rounded-full transition-all duration-300"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-            <p className="text-xs whitespace-nowrap w-8 text-right">{pct}%</p>
-          </div>
-        ) : (
-          <div className="flex items-center gap-x-2">
-            <p
-              className={`text-xs italic whitespace-nowrap flex gap-2 justify-center items-center ${STATUS_STYLES[status]?.textColor}`}
-            >
-              {STATUS_STYLES[status]?.label || "Queued"}
-            </p>
-            {onRemove && (
-              <button
-                onClick={onRemove}
-                className="border-none hover:bg-white/10 light:hover:bg-sky-900/10 rounded p-0.5 transition-colors"
-                title="Remove from queue"
-              >
-                <X
-                  size={14}
-                  className="text-slate-100 light:text-slate-900/40 hover:text-slate-100 light:hover:text-slate-900"
-                />
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
   );
 }
 

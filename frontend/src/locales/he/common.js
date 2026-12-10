@@ -288,6 +288,10 @@ const TRANSLATIONS = {
         max: "מקסימלי",
       },
     },
+    token_limit_reached:
+      "התגובה הגיעה למגבלת מספר הטוקנים המקסימלי. הגדילו את מספר הטוקנים המקסימלי שהמודל יכול להפיק, כדי לאפשר תגובות ארוכות יותר.",
+    no_response: "המודל לא הצליח להגיב.",
+    agent_session_exited: "סיימת את הסשן עם הסוכן.",
   },
   "vector-workspace": {
     identifier: "מזהה מסד נתונים וקטורי",
@@ -820,6 +824,12 @@ const TRANSLATIONS = {
     branding: {
       title: "מיתוג והתאמה אישית (Whitelabeling)",
       description: "התאם אישית את מופע ה-AnythingLLM שלך עם מיתוג מותאם אישית.",
+      tabs: {
+        identity: "זהות",
+        colors: "צבעים",
+        sidebar: "סרגל צד",
+        browser: "דפדפן",
+      },
     },
     chat: {
       title: "צ'אט",
@@ -899,6 +909,34 @@ const TRANSLATIONS = {
         description:
           "כבה את הקיפול האוטומטי לסוף החלון כאשר מתקבלות הודעות חדשות.",
       },
+      palette: {
+        title: "ערכת צבעים",
+        description: "בחר/י פלטת צבעים. זה חל על שני מצבי התצוגה: בהיר וכהה.",
+        enforced: "מנהל המערכת הגדיר את ערכת הצבעים עבור מופע זה.",
+        "default-badge": "ברירת מחדל",
+      },
+      "instance-palettes": {
+        title: "ערכות צבעים",
+        description:
+          "לחצו על ערכת צבעים כדי להגדיר אותה כברירת המחדל לכל המשתמשים במופע זה. ערכות צבעים מותאמות אישית כוללות צבע ראשי, שצובע את הרקע, סרגל הצד והתוכן, וצבע הדגשה עבור כפתורים וקישורים.",
+        new: "ערכת צבעים חדשה",
+        edit: "עריכת ערכת הצבעים",
+        delete: "מחיקת ערכת הצבעים",
+        name: "שם ערכת הצבעים",
+        "name-required": "תנו שם לערכת הצבעים.",
+        colors: {
+          main: "צבע ראשי",
+          accent: "צבע הדגשה",
+        },
+        "preview-note":
+          'השינויים מוצגים בתצוגה מקדימה בכל האפליקציה ונשמרים כשלוחצים על "סיום".',
+        done: "סיום",
+        cancel: "בטל",
+        enforce: "אכיפת ערכת הצבעים המוגדרת כברירת מחדל",
+        "enforce-description":
+          "כל המשתמשים במופע זה משתמשים בערכת הצבעים המוגדרת כברירת מחדל ואינם יכולים לשנות אותה.",
+        "save-failed": "שמירת ערכות הצבעים נכשלה: {{error}}",
+      },
     },
   },
   api: {
@@ -953,6 +991,11 @@ const TRANSLATIONS = {
         model_type: "סוג מודל",
         default: "ברירת מחדל",
         reasoning: "היגיון",
+        agent_api: "API של הסוכן",
+        agent_api_tooltip:
+          "ה-API שמשמש לקריאות הסוכן. השאירו Chat Completions אלא אם הפריסה שלכם דורשת את Responses API (למשל GPT-6 עם כלים). לא כל מודל או אזור תומכים ב-Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'אם השימוש שלך כולל מודל הסקה (o1, o1-mini, o3-mini וכו\'), הגדר זאת ל"הסקה". אחרת, בקשות השיחה שלך עלולות להיכשל.',
       },
@@ -1170,10 +1213,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "מסמכים",
       "data-connectors": "מחברי נתונים",
-      "desktop-only":
-        "עריכת הגדרות אלה זמינה רק במחשב שולחני. אנא גש לדף זה משולחן העבודה שלך כדי להמשיך.",
-      dismiss: "התעלם",
-      editing: "עורך",
     },
     directory: {
       "my-documents": "המסמכים שלי",
@@ -1195,6 +1234,23 @@ const TRANSLATIONS = {
       "total-documents_other": "מסמכים {{count}}",
       "search-results_one": "{{count}} תוצאה",
       "search-results_other": "תוצאות {{count}}",
+      "in-workspace": "בסביבת העבודה",
+      "upload-files": "העלה קבצים",
+      "add-link": "הוסף קישור",
+      "selected-count_one": "{{count}} נבחר",
+      "selected-count_other": "{{count}} נבחר",
+      "move-to-folder": "העבר לקובץ",
+      "ready-to-embed_one": "הקובץ {{count}} מוכן לשילוב",
+      "ready-to-embed_other": "קבצי {{count}} מוכנים לשילוב",
+      "add-to-queue": "הוסף לרשימת ההמתנה",
+      staged: "מוכן לשילוב",
+      pinned: "מוצב",
+      watching: "צפייה",
+      pin: "הוסף לעבודה",
+      unpin: "הסר מהסביבה העובדת",
+      watch: "שימו לב לשינויים",
+      unwatch: "הפסיקו לחפש שינויים",
+      "remove-from-workspace": "להסירו מהעבודה",
     },
     upload: {
       "processor-offline": "מעבד המסמכים אינו זמין",
@@ -1345,6 +1401,34 @@ const TRANSLATIONS = {
       batch_submit_all: "יש לשלוח את כל",
       batch_next: "הבא",
       answer_skipped: "[המשתמש עבר לשלב הבא]",
+      email: {
+        send_title: "שליחת אימייל",
+        reply_title: "שליחת תשובה",
+        draft_title: "יצירת טיוטה",
+        draft_reply_title: "יצירת טיוטת תשובה",
+        update_draft_title: "עדכון טיוטה",
+        send_draft_title: "שליחת טיוטה",
+        via_provider: "דרך {{provider}}",
+        to: "אל:",
+        subject: "נושא:",
+        add_recipient: "הוספת נמען",
+        remove_recipient: "הסרת {{email}}",
+        edit: "עריכה",
+        done: "סיום",
+        deny: "דחייה",
+        sent_to: "אל {{recipients}}",
+        sent: "נשלח",
+        saved_to: "הטיוטה נשמרה · אל {{recipients}}",
+        saved: "הטיוטה נשמרה",
+        attachment_one: "קבצים מצורפים: {{count}}",
+        attachment_other: "קבצים מצורפים: {{count}}",
+        not_sent_denied: "לא נשלח · הסוכן התבקש לעצור",
+        not_sent_timeout: "לא נשלח · לא התקבלה תגובה בזמן",
+        not_saved_denied: "לא נשמר · הסוכן התבקש לעצור",
+        not_saved_timeout: "לא נשמר · לא התקבלה תגובה בזמן",
+        show_preview: "הצגת האימייל",
+        hide_preview: "הסתרת האימייל",
+      },
     },
     custom_skills: "כישורים מותאמים אישית",
     agent_flows: "זרימת סוכנים",
@@ -1836,7 +1920,7 @@ const TRANSLATIONS = {
       "calculated-no-conditions":
         "ללא תנאים – מסל הגעה ל<route>{{route}}</route>",
       "calculated-single-condition":
-        "אם <prop> נמצא במיקום {{property}} וגם </prop> נמצא במיקום {{comparator}} וגם <val> נמצא במיקום {{value}} אז, יש להעביר את המסלול ל-<route> במיקום {{route}}",
+        'אם <prop>{{property}}</prop> {{comparator}} <val>"{{value}}"</val>, יש לנתב אל <route>{{route}}</route>',
       "calculated-multi-condition":
         "אם {{quantifier}} של <cond> נמצא ב{{conditions}} של </cond>, אז יש לכוון את המסלול ל<route> של {{route}} של </route>",
       "comparator-contains": "כולל",
@@ -1944,7 +2028,7 @@ const TRANSLATIONS = {
     chat: {
       "select-router-error": "בחר/י נתב",
       "invalid-model": "בחירת מודל לא תקינה",
-      "routed-to": "מופנה ל-{{model}} בתוך <route>",
+      "routed-to": "נשלח אל <route>{{model}}</route>",
       "routed-to-rule":
         "נשלח דרך <route>{{model}}</route> באמצעות <rule>{{ruleTitle}}</rule>",
     },

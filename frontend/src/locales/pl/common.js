@@ -293,6 +293,10 @@ const TRANSLATIONS = {
         max: "Maksymalny",
       },
     },
+    token_limit_reached:
+      "Odpowiedź osiągnęła maksymalną dopuszczalną liczbę tokenów. Zwiększ limit maksymalnej liczby tokenów, które model może wygenerować, aby uzyskać dłuższe odpowiedzi.",
+    no_response: "Model nie odpowiedział.",
+    agent_session_exited: "Sesja agenta została zakończona.",
   },
   "vector-workspace": {
     identifier: "Identyfikator wektorowej bazy danych",
@@ -799,7 +803,7 @@ const TRANSLATIONS = {
       "start-server": "Uruchom serwer MCP",
       "delete-server": "Usuń serwer MCP",
       "tool-count-warning":
-        "Ten serwer MCP ma włączone <b> narzędzia, które będą zużywać kontekst w każdej rozmowie.</b> Rozważ wyłączenie niepotrzebnych narzędzi, aby oszczędzać kontekst.",
+        "Ten serwer MCP ma <b>włączone narzędzia ({{count}})</b>, które będą zużywać kontekst w każdej rozmowie.<br />Rozważ wyłączenie niepotrzebnych narzędzi, aby oszczędzać kontekst.",
       "startup-command": "Polecenie uruchamiające",
       command: "Rozkaz",
       arguments: "Argumenty",
@@ -862,6 +866,12 @@ const TRANSLATIONS = {
       title: "Branding i white-labeling",
       description:
         "Oznakuj swoją instancję AnythingLLM niestandardowym brandingiem.",
+      tabs: {
+        identity: "Tożsamość",
+        colors: "Kolory",
+        sidebar: "Pasek boczny",
+        browser: "Przeglądarka",
+      },
     },
     chat: {
       title: "Czat",
@@ -944,6 +954,36 @@ const TRANSLATIONS = {
         description:
           "Wyłącz automatyczne przewijanie do końca okna czatu po otrzymaniu nowych wiadomości.",
       },
+      palette: {
+        title: "Paleta kolorów",
+        description:
+          "Wybierz paletę kolorów. Dotyczy zarówno trybu jasnego, jak i ciemnego.",
+        enforced:
+          "Twój administrator ustawił paletę kolorów dla tej konkretnej instancji.",
+        "default-badge": "Domyślne",
+      },
+      "instance-palettes": {
+        title: "Palety kolorów",
+        description:
+          "Kliknij paletę, aby ustawić ją jako domyślną dla wszystkich w tej instancji. Niestandardowe palety składają się z koloru głównego, który barwi tło, pasek boczny i zawartość, oraz koloru akcentu dla przycisków i linków.",
+        new: "Nowa paleta",
+        edit: "Edytuj paletę",
+        delete: "Usuń paletę",
+        name: "Nazwa palety",
+        "name-required": "Nadaj palecie nazwę.",
+        colors: {
+          main: "Główny kolor",
+          accent: "Kolor akcentu",
+        },
+        "preview-note":
+          "Zmiany są widoczne w podglądzie w całej aplikacji i zostaną zapisane po kliknięciu „Gotowe”.",
+        done: "Gotowe",
+        cancel: "Anuluj",
+        enforce: "Wymuś domyślną paletę",
+        "enforce-description":
+          "Wszyscy w tej instancji używają domyślnej palety i nie mogą jej zmienić.",
+        "save-failed": "Nie udało się zapisać palet kolorów: {{error}}",
+      },
     },
   },
   api: {
@@ -999,6 +1039,11 @@ const TRANSLATIONS = {
         model_type: "Typ modelu",
         default: "Domyślne",
         reasoning: "Uzasadnienie",
+        agent_api: "API agenta",
+        agent_api_tooltip:
+          "API używane do wywołań agenta. Pozostaw Chat Completions, chyba że Twoje wdrożenie wymaga Responses API (np. GPT-6 z narzędziami). Nie każdy model ani region obsługuje Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           "Jeśli w Państwa systemie używany jest model rozumowania (np. o1, o1-mini, o3-mini), ustaw tę opcję na „Rozumowanie”. W przeciwnym razie, Państwa zapytania w czacie mogą nie działać.",
       },
@@ -1227,10 +1272,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Dokumenty",
       "data-connectors": "Źródła danych",
-      "desktop-only":
-        "Edycja tych ustawień jest dostępna tylko w wersji desktopowej. Aby kontynuować, przejdź do tej strony na komputerze.",
-      dismiss: "Odrzuć",
-      editing: "Edycja",
     },
     directory: {
       "my-documents": "Moje dokumenty",
@@ -1252,6 +1293,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} dokumenty",
       "search-results_one": "{{count}} wynik",
       "search-results_other": "Wyniki {{count}}",
+      "in-workspace": "W miejscu pracy",
+      "upload-files": "Prześlij pliki",
+      "add-link": "Dodaj link",
+      "selected-count_one": "{{count}} został wybrany",
+      "selected-count_other": "{{count}} wybrano",
+      "move-to-folder": "Przenieś do folderu",
+      "ready-to-embed_one": "Plik {{count}} gotowy do wstawienia",
+      "ready-to-embed_other": "Pliki {{count}} gotowe do wstawienia",
+      "add-to-queue": "Dodaj do kolejki",
+      staged: "Gotowy do włączenia",
+      pinned: "Oznaczony",
+      watching: "Oglądanie",
+      pin: "Dodaj do pulpitu",
+      unpin: "Usuń z obszaru roboczego",
+      watch: "Uważaj na zmiany",
+      unwatch: "Przestań czekać na zmiany",
+      "remove-from-workspace": "Usunięcie z obszaru roboczego",
     },
     upload: {
       "processor-offline": "Procesor dokumentów niedostępny",
@@ -1407,6 +1465,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Prześlij wszystkie",
       batch_next: "Następne",
       answer_skipped: "[użytkownik pominął]",
+      email: {
+        send_title: "Wyślij e-mail",
+        reply_title: "Wyślij odpowiedź",
+        draft_title: "Utwórz wersję roboczą",
+        draft_reply_title: "Utwórz wersję roboczą odpowiedzi",
+        update_draft_title: "Zaktualizuj wersję roboczą",
+        send_draft_title: "Wyślij wersję roboczą",
+        via_provider: "przez {{provider}}",
+        to: "Do:",
+        subject: "Temat:",
+        add_recipient: "Dodaj odbiorcę",
+        remove_recipient: "Usuń {{email}}",
+        edit: "Edytuj",
+        done: "Gotowe",
+        deny: "Odrzuć",
+        sent_to: "Do {{recipients}}",
+        sent: "Wysłano",
+        saved_to: "Zapisano wersję roboczą · Do {{recipients}}",
+        saved: "Zapisano wersję roboczą",
+        attachment_one: "Załączniki: {{count}}",
+        attachment_other: "Załączniki: {{count}}",
+        not_sent_denied: "Nie wysłano · agentowi polecono przerwać",
+        not_sent_timeout: "Nie wysłano · brak odpowiedzi na czas",
+        not_saved_denied: "Nie zapisano · agentowi polecono przerwać",
+        not_saved_timeout: "Nie zapisano · brak odpowiedzi na czas",
+        show_preview: "Pokaż e-mail",
+        hide_preview: "Ukryj e-mail",
+      },
     },
     custom_skills: "Dostosowane umiejętności",
     agent_flows: "Przepływy agencji",
@@ -2030,7 +2116,8 @@ const TRANSLATIONS = {
       "select-router-error": "Wybierz router",
       "invalid-model": "Nieprawidłowy wybór modelu",
       "routed-to": "Przekazane do <route>{{model}}</route>",
-      "routed-to-rule": "Przekazane do <route> przez <rule>",
+      "routed-to-rule":
+        "Przekazane do <route>{{model}}</route> przez <rule>{{ruleTitle}}</rule>",
     },
   },
   imageGeneration: {

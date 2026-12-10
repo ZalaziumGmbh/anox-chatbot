@@ -260,6 +260,10 @@ const TRANSLATIONS = {
         max: "Maks",
       },
     },
+    token_limit_reached:
+      "Svaret nåede det maksimale tilladte antal tokens. Øg modellens maksimale antal tokens, så svaret kan være længere.",
+    no_response: "Modellen kunne ikke svare.",
+    agent_session_exited: "Du afsluttede agent-sessionen.",
   },
   "vector-workspace": {
     identifier: "Identifikator for vektordatabase",
@@ -746,7 +750,7 @@ const TRANSLATIONS = {
       "start-server": "Start MCP-serveren",
       "delete-server": "Slet MCP-serveren",
       "tool-count-warning":
-        "Denne MCP-server har <b>aktiverede</b>værktøjer, som vil forbruge kontekst i hvert chat-session.<br />Overvej at deaktivere uønskede værktøjer for at spare på konteksten.",
+        "Denne MCP-server har <b>{{count}} aktiverede værktøjer</b>, som vil forbruge kontekst i hver chat.<br />Overvej at deaktivere uønskede værktøjer for at spare på konteksten.",
       "startup-command": "Startkommando",
       command: "Instruktion",
       arguments: "Argumenter",
@@ -853,6 +857,11 @@ const TRANSLATIONS = {
         model_type: "Modeltype",
         default: "Standard",
         reasoning: "Begrundelse",
+        agent_api: "Agent-API",
+        agent_api_tooltip:
+          "Den API, der bruges til agentkald. Behold Chat Completions, medmindre din udrulning kræver Responses API (f.eks. GPT-6 med værktøjer). Ikke alle modeller eller regioner understøtter Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'Hvis din implementering bruger en ræsonnementsmodel (o1, o1-mini, o3-mini osv.), skal du indstille dette til "Ræsonnement". Ellers kan dine chat-anmodninger mislykkes.',
       },
@@ -1068,10 +1077,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Dokumenter",
       "data-connectors": "Datakonnektorer",
-      "desktop-only":
-        "Redigering af disse indstillinger er kun tilgængelig på en stationær enhed. Venligst tilgå denne side fra din stationære computer for at fortsætte.",
-      dismiss: "Afvis",
-      editing: "Redigerer",
     },
     directory: {
       "my-documents": "Mine dokumenter",
@@ -1093,6 +1098,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} dokumenter",
       "search-results_one": "{{count}} resultat",
       "search-results_other": "{{count}} resultater",
+      "in-workspace": "På arbejdspladsen",
+      "upload-files": "Upload filer",
+      "add-link": "Tilføj link",
+      "selected-count_one": "{{count}} valgt",
+      "selected-count_other": "{{count}} valgt",
+      "move-to-folder": "Flyt til mappe",
+      "ready-to-embed_one": "{{count}} fil klar til at blive indlejret",
+      "ready-to-embed_other": "{{count}} filer er klar til at blive indlejret",
+      "add-to-queue": "Tilføj til kø",
+      staged: "Klar til at indsætte",
+      pinned: "Fastgjort",
+      watching: "At se",
+      pin: "Gem på arbejdsfladen",
+      unpin: "Fjern fra arbejdsområdet",
+      watch: "Hold øje med ændringer",
+      unwatch: "Stop med at overvåge efter ændringer",
+      "remove-from-workspace": "Fjern fra arbejdsområdet",
     },
     upload: {
       "processor-offline": "Dokumentbehandler utilgængelig",
@@ -1263,6 +1285,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Indsend alle",
       batch_next: "Næste",
       answer_skipped: "[bruger hopped over]",
+      email: {
+        send_title: "Send e-mail",
+        reply_title: "Send svar",
+        draft_title: "Opret kladde",
+        draft_reply_title: "Opret svarkladde",
+        update_draft_title: "Opdater kladde",
+        send_draft_title: "Send kladde",
+        via_provider: "via {{provider}}",
+        to: "Til:",
+        subject: "Emne:",
+        add_recipient: "Tilføj modtager",
+        remove_recipient: "Fjern {{email}}",
+        edit: "Rediger",
+        done: "Færdig",
+        deny: "Afvis",
+        sent_to: "Til {{recipients}}",
+        sent: "Sendt",
+        saved_to: "Kladde gemt · Til {{recipients}}",
+        saved: "Kladde gemt",
+        attachment_one: "{{count}} vedhæftet fil",
+        attachment_other: "{{count}} vedhæftede filer",
+        not_sent_denied: "Ikke sendt · agenten blev bedt om at stoppe",
+        not_sent_timeout: "Ikke sendt · intet svar i tide",
+        not_saved_denied: "Ikke gemt · agenten blev bedt om at stoppe",
+        not_saved_timeout: "Ikke gemt · intet svar i tide",
+        show_preview: "Vis e-mail",
+        hide_preview: "Skjul e-mail",
+      },
     },
     custom_skills: "Skræddersyede færdigheder",
     agent_flows: "Agentstrømme",
@@ -1355,6 +1405,12 @@ const TRANSLATIONS = {
     branding: {
       title: 'Brandstrategi og "white label"-løsninger',
       description: "Mærk din AnythingLLM-instans med dit eget brand.",
+      tabs: {
+        identity: "Identitet",
+        colors: "Farver",
+        sidebar: "Sidepanel",
+        browser: "Browser",
+      },
     },
     chat: {
       title: "Chat",
@@ -1438,6 +1494,36 @@ const TRANSLATIONS = {
         title: "Deaktiver automatisk rulle",
         description:
           "Deaktiver automatisk rulle ned til bundlinjen i chatten, når der modtages nye beskeder.",
+      },
+      palette: {
+        title: "Farvepalet",
+        description:
+          "Vælg en farvepalet. Den gælder for både lys og mørk tilstand.",
+        enforced:
+          "Din administrator har valgt farvepaletten for denne instans.",
+        "default-badge": "Standard",
+      },
+      "instance-palettes": {
+        title: "Farvepaletter",
+        description:
+          "Klik på en farvepalet for at gøre den standard for alle på denne instans. Tilpassede farvepaletter består af en primærfarve, der farver baggrunden, sidepanelet og indholdet, samt en accentfarve til knapper og links.",
+        new: "Ny farvepalet",
+        edit: "Rediger farvepalet",
+        delete: "Slet farvepaletten",
+        name: "Farvepaletens navn",
+        "name-required": "Giv paletten et navn.",
+        colors: {
+          main: "Hovedfarve",
+          accent: "Accent",
+        },
+        "preview-note":
+          'Ændringer vises i hele appen og gemmes, når du klikker på "Færdig".',
+        done: "Færdig",
+        cancel: "Annullér",
+        enforce: "Gennemtving standardfarvepaletten",
+        "enforce-description":
+          "Alle på denne instans bruger standardfarvepaletten, og de kan ikke ændre den.",
+        "save-failed": "Kunne ikke gemme farvepaletter: {{error}}",
       },
     },
   },
@@ -1901,7 +1987,7 @@ const TRANSLATIONS = {
       "calculated-single-condition":
         'Hvis <prop>{{property}}</prop> {{comparator}} <val> "_{{value}}_"</val>, så følg ruten til <route>{{route}}</route>',
       "calculated-multi-condition":
-        "Hvis {{quantifier}} fra <cond> er tilfældet, så følg ruten til <route>",
+        "Hvis {{quantifier}} af <cond>{{conditions}}</cond> er opfyldt, så følg ruten til <route>{{route}}</route>",
       "comparator-contains": "indeholder",
       "comparator-matches": "kampe",
       "comparator-between": "mellem",

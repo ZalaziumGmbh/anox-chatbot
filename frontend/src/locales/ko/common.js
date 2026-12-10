@@ -288,6 +288,10 @@ const TRANSLATIONS = {
         max: "최대",
       },
     },
+    token_limit_reached:
+      "응답이 최대 출력 토큰 제한에 도달했습니다. 모델의 최대 출력 토큰 수를 늘려 더 긴 답변을 생성할 수 있도록 합니다.",
+    no_response: "모델이 응답하지 못했습니다.",
+    agent_session_exited: "에이전트 세션을 종료했습니다.",
   },
   "vector-workspace": {
     identifier: "벡터 데이터베이스 식별자",
@@ -825,6 +829,12 @@ const TRANSLATIONS = {
       title: "브랜딩 및 화이트라벨링",
       description:
         "AnythingLLM 인스턴스에 맞춤 브랜딩을 적용해 화이트라벨링할 수 있습니다.",
+      tabs: {
+        identity: "아이덴티티",
+        colors: "색상",
+        sidebar: "사이드바",
+        browser: "웹 브라우저",
+      },
     },
     chat: {
       title: "채팅",
@@ -905,6 +915,35 @@ const TRANSLATIONS = {
         description:
           "새 메시지가 도착할 때 자동으로 채팅 내용이 맨 아래로 스크롤되는 기능을 비활성화합니다.",
       },
+      palette: {
+        title: "색상 팔레트",
+        description:
+          "색상 팔레트를 선택하세요. 이는 밝은 모드와 어두운 모드 모두에 적용됩니다.",
+        enforced: "관리자가 이 인스턴스에 대한 색상 팔레트를 설정했습니다.",
+        "default-badge": "기본값",
+      },
+      "instance-palettes": {
+        title: "색상 팔레트",
+        description:
+          "팔레트를 클릭하면 이 인스턴스의 모든 사용자에게 기본 팔레트로 설정됩니다. 사용자 정의 팔레트는 배경, 사이드바, 콘텐츠에 색을 입히는 메인 색상과 버튼 및 링크용 강조 색상으로 구성됩니다.",
+        new: "새로운 팔레트",
+        edit: "팔레트 편집",
+        delete: "색상 팔레트 삭제",
+        name: "색상 팔레트 이름",
+        "name-required": "팔레트에 이름을 지정해 주세요.",
+        colors: {
+          main: "메인 색상",
+          accent: "강조 색상",
+        },
+        "preview-note":
+          '앱 전체에서 변경 사항을 미리 확인하고, "완료" 버튼을 클릭하면 변경 사항이 저장됩니다.',
+        done: "완료",
+        cancel: "취소",
+        enforce: "기본 색상 팔레트 강제 적용",
+        "enforce-description":
+          "이 인스턴스의 모든 사용자가 기본 색상 팔레트를 사용하며 변경할 수 없습니다.",
+        "save-failed": "색상 팔레트 저장 실패: {{error}}",
+      },
     },
   },
   api: {
@@ -960,6 +999,11 @@ const TRANSLATIONS = {
         model_type: "모델 유형",
         default: "기본값",
         reasoning: "추론",
+        agent_api: "에이전트 API",
+        agent_api_tooltip:
+          "에이전트 호출에 사용되는 API입니다. 배포에 Responses API가 필요한 경우(예: 도구를 사용하는 GPT-6)가 아니면 Chat Completions를 유지하세요. 모든 모델이나 리전이 Responses API를 지원하지는 않습니다.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           '만약 귀하의 배포가 추론 모델(o1, o1-mini, o3-mini 등)을 사용한다면, 이 옵션을 "추론"으로 설정하십시오. 그렇지 않으면, 챗봇 요청이 실패할 수 있습니다.',
       },
@@ -1182,10 +1226,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "문서 관리",
       "data-connectors": "데이터 커넥터",
-      "desktop-only":
-        "이 설정은 데스크톱 환경에서만 편집할 수 있습니다. 계속하려면 데스크톱에서 이 페이지에 접속해 주세요.",
-      dismiss: "닫기",
-      editing: "편집 중",
     },
     directory: {
       "my-documents": "내 문서",
@@ -1207,6 +1247,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} 관련 문서",
       "search-results_one": "{{count}} 결과",
       "search-results_other": "{{count}} 결과",
+      "in-workspace": "사무실 내",
+      "upload-files": "파일 업로드",
+      "add-link": "링크 추가",
+      "selected-count_one": "{{count}} 선택됨",
+      "selected-count_other": "{{count}} 선택됨",
+      "move-to-folder": "폴더로 이동",
+      "ready-to-embed_one": "{{count}} 파일이 삽입 준비가 완료되었습니다.",
+      "ready-to-embed_other": "{{count}} 파일이 삽입 준비가 완료되었습니다.",
+      "add-to-queue": "큐에 추가",
+      staged: "삽입할 준비가 되었습니다",
+      pinned: "고정",
+      watching: "시청",
+      pin: "작업 공간에 추가",
+      unpin: "워크스페이스에서 제거",
+      watch: "변화를 주시거나, 변화를 주시도록 주의",
+      unwatch: "변화를 주시하는 것을 멈추세요",
+      "remove-from-workspace": "작업 공간에서 제거",
     },
     upload: {
       "processor-offline": "문서 처리기가 오프라인 상태입니다",
@@ -1359,6 +1416,34 @@ const TRANSLATIONS = {
       batch_submit_all: "모든 항목 제출",
       batch_next: "다음",
       answer_skipped: "[사용자가 건너뛰었습니다]",
+      email: {
+        send_title: "이메일 보내기",
+        reply_title: "답장 보내기",
+        draft_title: "초안 만들기",
+        draft_reply_title: "답장 초안 만들기",
+        update_draft_title: "초안 업데이트",
+        send_draft_title: "초안 보내기",
+        via_provider: "{{provider}} 경유",
+        to: "받는 사람:",
+        subject: "제목:",
+        add_recipient: "받는 사람 추가",
+        remove_recipient: "{{email}} 삭제",
+        edit: "편집",
+        done: "완료",
+        deny: "거부",
+        sent_to: "받는 사람: {{recipients}}",
+        sent: "보냄",
+        saved_to: "초안 저장됨 · 받는 사람: {{recipients}}",
+        saved: "초안 저장됨",
+        attachment_one: "첨부파일 {{count}}개",
+        attachment_other: "첨부파일 {{count}}개",
+        not_sent_denied: "보내지 않음 · 에이전트에게 중지하도록 지시함",
+        not_sent_timeout: "보내지 않음 · 제시간에 응답 없음",
+        not_saved_denied: "저장되지 않음 · 에이전트에게 중지하도록 지시함",
+        not_saved_timeout: "저장되지 않음 · 제시간에 응답 없음",
+        show_preview: "이메일 보기",
+        hide_preview: "이메일 숨기기",
+      },
     },
     custom_skills: "맞춤형 기술",
     agent_flows: "에이전트 흐름",
@@ -1853,11 +1938,12 @@ const TRANSLATIONS = {
         "LLM 규칙 — 계산된 규칙이 일치하는 경우 일괄적으로 평가",
       "llm-rule-body":
         '다음 단계는 <desc>"{{description}}"</desc>을 매칭한 후, <route>{{route}}</route>로 경로를 지정하는 것입니다.',
-      "calculated-no-conditions": "특정 조건 없음 – <route> 경로로 이동",
+      "calculated-no-conditions":
+        "특정 조건 없음 – <route>{{route}}</route> 경로로 이동",
       "calculated-single-condition":
         '만약 <prop> {{property}} </prop> {{comparator}} <val> "{{value}}" </val> 이면, <route> {{route}} </route>로 이동합니다.',
       "calculated-multi-condition":
-        "만약 {{quantifier}} (태그 0)가 {{conditions}} (태그 1)인 경우, <route> (태그 2)로 이동합니다.",
+        "만약 <cond>{{conditions}}</cond> 중 {{quantifier}} 조건을 충족하면, <route>{{route}}</route>로 이동합니다.",
       "comparator-contains": "포함",
       "comparator-matches": "경쟁",
       "comparator-between": "사이",
@@ -1963,8 +2049,9 @@ const TRANSLATIONS = {
     chat: {
       "select-router-error": "라우터를 선택하세요",
       "invalid-model": "유효하지 않은 모델 선택",
-      "routed-to": "<route> 정보가 {{model}}에 전달되었습니다.",
-      "routed-to-rule": "<route>에서 {{model}}를 통해 </route>로 연결",
+      "routed-to": "<route>{{model}}</route>(으)로 연결됨",
+      "routed-to-rule":
+        "<rule>{{ruleTitle}}</rule> 규칙을 통해 <route>{{model}}</route>(으)로 연결",
     },
   },
   imageGeneration: {

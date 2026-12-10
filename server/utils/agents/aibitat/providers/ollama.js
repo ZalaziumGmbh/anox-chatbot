@@ -106,7 +106,7 @@ class OllamaProvider extends InheritMultiple([Provider, UnTooled]) {
    * @returns {Promise<string|null>} The completion.
    */
   async #handleFunctionCallChat({ messages = [] }) {
-    await OllamaAILLM.cacheContextWindows();
+    await OllamaAILLM.contextWindows.ensure(this.model);
     const response = await this.client.chat({
       model: this.model,
       keep_alive: this.keepAlive,
@@ -114,11 +114,12 @@ class OllamaProvider extends InheritMultiple([Provider, UnTooled]) {
       ...this.reasoningConfig,
       options: this.queryOptions,
     });
+    this.watchTokenLimit(response);
     return response?.message?.content || null;
   }
 
   async #handleFunctionCallStream({ messages = [] }) {
-    await OllamaAILLM.cacheContextWindows();
+    await OllamaAILLM.contextWindows.ensure(this.model);
     return await this.client.chat({
       model: this.model,
       keep_alive: this.keepAlive,
@@ -244,6 +245,7 @@ class OllamaProvider extends InheritMultiple([Provider, UnTooled]) {
     let reasoningText = "";
     const historyMessages = this.buildToolCallMessages(history, functions);
     const stream = await chatCb({ messages: historyMessages });
+    this.watchTokenLimit(stream);
 
     eventHandler?.("reportStreamEvent", {
       type: "statusResponse",
@@ -281,7 +283,7 @@ class OllamaProvider extends InheritMultiple([Provider, UnTooled]) {
       });
     }
 
-    const call = safeJsonParse(textResponse, null);
+    const call = this.parseFuncCall(textResponse);
     if (call === null)
       return { toolCall: null, text: textResponse, uuid: msgUUID }; // failed to parse, so must be regular text response.
 
@@ -338,7 +340,7 @@ class OllamaProvider extends InheritMultiple([Provider, UnTooled]) {
         "OllamaProvider.stream (tooled) - will process this chat completion."
       );
       this.resetUsage();
-      await OllamaAILLM.cacheContextWindows();
+      await OllamaAILLM.contextWindows.ensure(this.model);
       const msgUUID = v4();
       const formattedMessages = this.#formatMessagesForOllamaTools(messages);
       const tools = formatFunctionsToTools(functions);
@@ -352,6 +354,7 @@ class OllamaProvider extends InheritMultiple([Provider, UnTooled]) {
         ...this.reasoningConfig,
         options: this.queryOptions,
       });
+      this.watchTokenLimit(stream);
 
       let textResponse = "";
       let toolCalls = null;
@@ -481,6 +484,7 @@ class OllamaProvider extends InheritMultiple([Provider, UnTooled]) {
         const stream = await this.#handleFunctionCallStream({
           messages: this.cleanMsgs(messages),
         });
+        this.watchTokenLimit(stream);
 
         for await (const chunk of stream) {
           if (!chunk.hasOwnProperty("message")) continue;
@@ -536,7 +540,7 @@ class OllamaProvider extends InheritMultiple([Provider, UnTooled]) {
 
     if (useNative) {
       this.resetUsage();
-      await OllamaAILLM.cacheContextWindows();
+      await OllamaAILLM.contextWindows.ensure(this.model);
       const formattedMessages = this.#formatMessagesForOllamaTools(messages);
       const tools = formatFunctionsToTools(functions);
 
@@ -548,6 +552,7 @@ class OllamaProvider extends InheritMultiple([Provider, UnTooled]) {
         ...this.reasoningConfig,
         options: this.queryOptions,
       });
+      this.watchTokenLimit(response);
 
       // Record usage (Ollama uses prompt_eval_count/eval_count)
       this.recordUsage({

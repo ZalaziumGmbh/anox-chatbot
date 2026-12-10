@@ -19,6 +19,7 @@ const {
   userFromSession,
   multiUserMode,
   queryParams,
+  toBoundedInt,
 } = require("../utils/http");
 const {
   handleAssetUpload,
@@ -77,6 +78,7 @@ const { SystemPromptVariables } = require("../models/systemPromptVariables");
 const { isReservedCommand } = require("../utils/chats");
 const { AgentSkillWhitelist } = require("../models/agentSkillWhitelist");
 const { Memory } = require("../models/memory");
+const { dummyHashCompare } = require("../utils/helpers/dummyHashCompare");
 
 function systemEndpoints(app) {
   if (!app) return;
@@ -89,6 +91,8 @@ function systemEndpoints(app) {
     response.sendStatus(200);
   });
 
+  // Intentionally unauthenticated so deploy/shutdown scripts can flush in-memory config to .env.
+  // Takes no input and returns nothing. NOT a vulnerability - see SECURITY.md.
   app.get("/env-dump", async (_, response) => {
     if (process.env.NODE_ENV !== "production")
       return response.sendStatus(200).end();
@@ -116,6 +120,9 @@ function systemEndpoints(app) {
     }
   });
 
+  // Intentionally public: the frontend reads this before login to decide how to render.
+  // Secrets are returned only as booleans. This endpoint being unauthenticated is NOT a
+  // vulnerability - see SECURITY.md before filing a report about it.
   app.get("/setup-complete", async (_, response) => {
     try {
       const results = await SystemSettings.currentSettings();
@@ -216,6 +223,8 @@ function systemEndpoints(app) {
         const existingUser = await User._get({ username: String(username) });
 
         if (!existingUser) {
+          // Compare anyway so an unknown username takes as long as a wrong password.
+          dummyHashCompare(password);
           await EventLogs.logEvent(
             "failed_login_invalid_username",
             {
@@ -246,7 +255,7 @@ function systemEndpoints(app) {
             user: null,
             valid: false,
             token: null,
-            message: "[002] Invalid login credentials.",
+            message: "[001] Invalid login credentials.",
           });
           return;
         }
@@ -423,7 +432,7 @@ function systemEndpoints(app) {
     async (request, response) => {
       try {
         const { token, newPassword, confirmPassword } = reqBody(request);
-        const { success, message, error } = await resetPassword(
+        const { success, message } = await resetPassword(
           token,
           newPassword,
           confirmPassword
@@ -432,7 +441,7 @@ function systemEndpoints(app) {
         if (success) {
           response.status(200).json({ success, message });
         } else {
-          response.status(400).json({ success, error });
+          response.status(400).json({ success, message });
         }
       } catch (error) {
         console.error("Error resetting password:", error);
@@ -1145,7 +1154,9 @@ function systemEndpoints(app) {
     [validatedRequest, flexUserRoleValid([ROLES.admin])],
     async (request, response) => {
       try {
-        const { offset = 0, limit = 10 } = reqBody(request);
+        const body = reqBody(request);
+        const offset = toBoundedInt(body.offset, 0, { min: 0 });
+        const limit = toBoundedInt(body.limit, 10, { min: 1 });
         const logs = await EventLogs.whereWithData({}, limit, offset * limit, {
           id: "desc",
         });
@@ -1188,7 +1199,9 @@ function systemEndpoints(app) {
     ],
     async (request, response) => {
       try {
-        const { offset = 0, limit = 20 } = reqBody(request);
+        const body = reqBody(request);
+        const offset = toBoundedInt(body.offset, 0, { min: 0 });
+        const limit = toBoundedInt(body.limit, 20, { min: 1 });
         const chats = await WorkspaceChats.whereWithData(
           {},
           limit,

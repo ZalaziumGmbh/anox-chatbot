@@ -296,6 +296,10 @@ const TRANSLATIONS = {
         max: "Máximo",
       },
     },
+    token_limit_reached:
+      "La respuesta alcanzó el límite máximo de tokens de salida. Aumente el número máximo de tokens de salida del modelo para permitir respuestas más largas.",
+    no_response: "El modelo no pudo responder.",
+    agent_session_exited: "Has finalizado la sesión del agente.",
   },
   "vector-workspace": {
     identifier: "Identificador de la base de datos vectorial",
@@ -810,7 +814,7 @@ const TRANSLATIONS = {
       "start-server": "Iniciar el servidor MCP",
       "delete-server": "Eliminar el servidor MCP",
       "tool-count-warning":
-        "Este servidor de MCP tiene <b> herramientas habilitadas</b> que consumirán contexto en cada conversación.<br /> Considere desactivar las herramientas no deseadas para ahorrar contexto.",
+        "Este servidor de MCP tiene <b>{{count}} herramientas habilitadas</b> que consumirán contexto en cada conversación.<br />Considere desactivar las herramientas no deseadas para ahorrar contexto.",
       "startup-command": "Comando inicial",
       command: "Órden",
       arguments: "Argumentos",
@@ -873,6 +877,12 @@ const TRANSLATIONS = {
       title: "Marca y marca blanca",
       description:
         "Personaliza tu instancia de AnythingLLM con tu propia marca.",
+      tabs: {
+        identity: "Identidad",
+        colors: "Colores",
+        sidebar: "Barra lateral",
+        browser: "Navegador",
+      },
     },
     chat: {
       title: "Chat",
@@ -959,6 +969,37 @@ const TRANSLATIONS = {
         description:
           "Desactivar la función de desplazamiento automático hacia el final del chat cuando se reciben nuevos mensajes.",
       },
+      palette: {
+        title: "Paleta de colores",
+        description:
+          "Seleccione una paleta de colores. Esto se aplica tanto al modo claro como al modo oscuro.",
+        enforced:
+          "El administrador ha configurado la paleta de colores para esta instancia.",
+        "default-badge": "Predeterminada",
+      },
+      "instance-palettes": {
+        title: "Paletas de colores",
+        description:
+          "Haga clic en una paleta para que se convierta en la predeterminada para todos en esta instancia. Las paletas personalizadas incluyen un color principal, que se aplica al fondo, la barra lateral y el contenido, y un color de acento para los botones y los enlaces.",
+        new: "Nueva paleta",
+        edit: "Editar paleta",
+        delete: "Eliminar paleta",
+        name: "Nombre de la paleta",
+        "name-required": "Asigne un nombre a la paleta.",
+        colors: {
+          main: "Color principal",
+          accent: "Color de acento",
+        },
+        "preview-note":
+          'Los cambios se muestran en toda la aplicación y se guardan al hacer clic en "Listo".',
+        done: "Listo",
+        cancel: "Cancelar",
+        enforce: "Aplicar la paleta predeterminada",
+        "enforce-description":
+          "En esta instancia, todos utilizan la paleta predeterminada y no pueden modificarla.",
+        "save-failed":
+          "No se pudieron guardar las paletas de colores: {{error}}",
+      },
     },
   },
   api: {
@@ -1014,6 +1055,11 @@ const TRANSLATIONS = {
         model_type: "Tipo de modelo",
         default: "Predeterminado",
         reasoning: "Razonamiento",
+        agent_api: "API del agente",
+        agent_api_tooltip:
+          "La API que se usa para las llamadas del agente. Mantén Chat Completions a menos que tu despliegue requiera la Responses API (p. ej., GPT-6 con herramientas). No todos los modelos ni regiones admiten la Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'Si su implementación utiliza un modelo de razonamiento (o1, o1-mini, o3-mini, etc.), configure esto como "Razonamiento". De lo contrario, sus solicitudes de chat podrían fallar.',
       },
@@ -1245,10 +1291,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Documentos",
       "data-connectors": "Conectores de datos",
-      "desktop-only":
-        "La edición de esta configuración solo está disponible en un dispositivo de escritorio. Accede a esta página en tu escritorio para continuar.",
-      dismiss: "Descartar",
-      editing: "Editando",
     },
     directory: {
       "my-documents": "Mis documentos",
@@ -1270,6 +1312,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} documentos",
       "search-results_one": "{{count}} resultado",
       "search-results_other": "Resultados de {{count}}",
+      "in-workspace": "En el lugar de trabajo",
+      "upload-files": "Subir archivos",
+      "add-link": "Añadir enlace",
+      "selected-count_one": "{{count}} elegido",
+      "selected-count_other": "{{count}} elegido",
+      "move-to-folder": "Mover a la carpeta",
+      "ready-to-embed_one": "Archivo {{count}} listo para insertar",
+      "ready-to-embed_other": "Archivos {{count}} listos para insertar",
+      "add-to-queue": "Añadir a la cola",
+      staged: "Listo para insertar",
+      pinned: "Destacado",
+      watching: "Observar",
+      pin: "Guardar en el área de trabajo",
+      unpin: "Eliminar del área de trabajo",
+      watch: "Tenga en cuenta los cambios.",
+      unwatch: "Deja de estar atento a los cambios.",
+      "remove-from-workspace": "Retirar del área de trabajo",
     },
     upload: {
       "processor-offline": "Procesador de documentos no disponible",
@@ -1429,6 +1488,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Enviar todo",
       batch_next: "Siguiente",
       answer_skipped: "[el usuario saltó la sección]",
+      email: {
+        send_title: "Enviar correo",
+        reply_title: "Enviar respuesta",
+        draft_title: "Crear borrador",
+        draft_reply_title: "Crear borrador de respuesta",
+        update_draft_title: "Actualizar borrador",
+        send_draft_title: "Enviar borrador",
+        via_provider: "vía {{provider}}",
+        to: "Para:",
+        subject: "Asunto:",
+        add_recipient: "Añadir destinatario",
+        remove_recipient: "Quitar {{email}}",
+        edit: "Editar",
+        done: "Listo",
+        deny: "Rechazar",
+        sent_to: "Para {{recipients}}",
+        sent: "Enviado",
+        saved_to: "Borrador guardado · Para {{recipients}}",
+        saved: "Borrador guardado",
+        attachment_one: "{{count}} adjunto",
+        attachment_other: "{{count}} adjuntos",
+        not_sent_denied: "No enviado · se indicó al agente que se detuviera",
+        not_sent_timeout: "No enviado · sin respuesta a tiempo",
+        not_saved_denied: "No guardado · se indicó al agente que se detuviera",
+        not_saved_timeout: "No guardado · sin respuesta a tiempo",
+        show_preview: "Mostrar correo",
+        hide_preview: "Ocultar correo",
+      },
     },
     custom_skills: "Habilidades personalizadas",
     agent_flows: "Flujos de agentes",

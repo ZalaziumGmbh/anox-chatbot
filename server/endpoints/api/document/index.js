@@ -8,6 +8,8 @@ const {
   normalizePath,
   isWithin,
   moveProcessedDocsToFolder,
+  normalizeFolderName,
+  isFolderFilePath,
   viewLocalFiles,
 } = require("../../../utils/files");
 const { reqBody, safeJsonParse, queryParams } = require("../../../utils/http");
@@ -120,7 +122,7 @@ function apiDocumentEndpoints(app) {
     */
       try {
         const Collector = new CollectorApi();
-        const { originalname } = request.file;
+        const { originalname, filename: hotdirFilename } = request.file;
         const { addToWorkspaces = "", metadata: _metadata = {} } =
           reqBody(request);
         const metadata =
@@ -141,8 +143,9 @@ function apiDocumentEndpoints(app) {
         }
 
         const { success, reason, documents } = await Collector.processDocument(
-          originalname,
-          metadata
+          hotdirFilename,
+          metadata,
+          { originalFilename: originalname }
         );
 
         if (!success) {
@@ -161,12 +164,14 @@ function apiDocumentEndpoints(app) {
         });
 
         if (!!addToWorkspaces) {
-          for (const document of documents) {
-            await Document.api.uploadToWorkspace(
-              addToWorkspaces,
-              document.location
-            );
-          }
+          const embedded = await Document.api.uploadToWorkspace(
+            addToWorkspaces,
+            documents.map((document) => document.location)
+          );
+          if (!embedded.success)
+            return response
+              .status(embedded.partial ? 200 : 500)
+              .json({ success: false, error: embedded.error, documents });
         }
         response.status(200).json({ success: true, error: null, documents });
       } catch (e) {
@@ -265,7 +270,7 @@ function apiDocumentEndpoints(app) {
       }
       */
       try {
-        const { originalname } = request.file;
+        const { originalname, filename: hotdirFilename } = request.file;
         const { addToWorkspaces = "", metadata: _metadata = {} } =
           reqBody(request);
         const metadata =
@@ -288,8 +293,9 @@ function apiDocumentEndpoints(app) {
 
         // Process the uploaded document with metadata
         const { success, reason, documents } = await Collector.processDocument(
-          originalname,
-          metadata
+          hotdirFilename,
+          metadata,
+          { originalFilename: originalname }
         );
         if (!success) {
           return response
@@ -313,12 +319,14 @@ function apiDocumentEndpoints(app) {
         });
 
         if (!!addToWorkspaces) {
-          for (const document of documents) {
-            await Document.api.uploadToWorkspace(
-              addToWorkspaces,
-              document.location
-            );
-          }
+          const embedded = await Document.api.uploadToWorkspace(
+            addToWorkspaces,
+            documents.map((document) => document.location)
+          );
+          if (!embedded.success)
+            return response
+              .status(embedded.partial ? 200 : 500)
+              .json({ success: false, error: embedded.error, documents });
         }
         response.status(200).json({ success: true, error: null, documents });
       } catch (e) {
@@ -469,16 +477,14 @@ function apiDocumentEndpoints(app) {
           documents.push(...linkDocuments);
         }
 
-        if (!!addToWorkspaces) {
-          for (const document of documents) {
-            await Document.api.uploadToWorkspace(
-              addToWorkspaces,
-              document.location
-            );
-          }
-        }
+        let embedded = { success: true, partial: false, error: null };
+        if (!!addToWorkspaces && documents.length > 0)
+          embedded = await Document.api.uploadToWorkspace(
+            addToWorkspaces,
+            documents.map((document) => document.location)
+          );
 
-        const error =
+        const linkError =
           failures.length === 0
             ? null
             : links.length === 1
@@ -486,17 +492,25 @@ function apiDocumentEndpoints(app) {
               : failures
                   .map(({ url, reason }) => `${url}: ${reason}`)
                   .join("; ");
+        const error =
+          [linkError, embedded.error].filter(Boolean).join("; ") || null;
 
-        if (documents.length === 0 && failures.length > 0) {
+        // Nothing reached the documents folder, or nothing reached the workspace.
+        if (
+          (documents.length === 0 && failures.length > 0) ||
+          (!embedded.success && !embedded.partial)
+        ) {
           return response
             .status(500)
             .json({ success: false, error, documents })
             .end();
         }
 
-        response
-          .status(200)
-          .json({ success: failures.length === 0, error, documents });
+        response.status(200).json({
+          success: failures.length === 0 && embedded.success,
+          error,
+          documents,
+        });
       } catch (e) {
         console.error(e.message, e);
         response.sendStatus(500).end();
@@ -635,11 +649,16 @@ function apiDocumentEndpoints(app) {
         await Telemetry.sendTelemetry("raw_document_uploaded");
         await EventLogs.logEvent("api_raw_document_uploaded");
 
-        if (!!addToWorkspaces)
-          await Document.api.uploadToWorkspace(
+        if (!!addToWorkspaces) {
+          const embedded = await Document.api.uploadToWorkspace(
             addToWorkspaces,
-            documents?.[0].location
+            documents.map((document) => document.location)
           );
+          if (!embedded.success)
+            return response
+              .status(embedded.partial ? 200 : 500)
+              .json({ success: false, error: embedded.error, documents });
+        }
         response.status(200).json({ success: true, error: null, documents });
       } catch (e) {
         console.error(e.message, e);
@@ -995,7 +1014,15 @@ function apiDocumentEndpoints(app) {
       */
       try {
         const { name } = reqBody(request);
-        const storagePath = path.join(documentsPath, normalizePath(name));
+        let folder;
+        try {
+          folder = normalizeFolderName(name);
+        } catch (e) {
+          response.status(400).json({ success: false, message: e.message });
+          return;
+        }
+
+        const storagePath = path.join(documentsPath, folder);
         if (!isWithin(path.resolve(documentsPath), path.resolve(storagePath)))
           throw new Error("Invalid path name");
 
@@ -1125,6 +1152,15 @@ function apiDocumentEndpoints(app) {
       */
       try {
         const { files } = reqBody(request);
+        const invalidMove = files.find(({ to }) => !isFolderFilePath(to));
+        if (invalidMove) {
+          response.status(400).json({
+            success: false,
+            message: `Invalid destination "${invalidMove.to}". Files can only be moved into a top-level folder (folder/file.json).`,
+          });
+          return;
+        }
+
         const docpaths = files.map(({ from }) => from);
         const documents = await Document.where({ docpath: { in: docpaths } });
         const embeddedFiles = documents.map((doc) => doc.docpath);

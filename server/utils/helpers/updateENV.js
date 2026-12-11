@@ -203,7 +203,8 @@ const KEY_MAPPING = {
   },
   LiteLLMTokenLimit: {
     envKey: "LITE_LLM_MODEL_TOKEN_LIMIT",
-    checks: [],
+    // Optional cap: empty clears it, otherwise a whole number above zero.
+    checks: [require("../AiProviders/embeddedLemonade/config").validTokenLimit],
   },
   LiteLLMBasePath: {
     envKey: "LITE_LLM_BASE_PATH",

@@ -107,6 +107,9 @@ describe("LiteLLM context window", () => {
 
     expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(4096);
     expect(body.cancel).toHaveBeenCalled();
+    // The failure is cached like an answer, so chats do not ask again each time.
+    await LiteLLM.contextWindows.ensure("gpt-6-luna");
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
   it("sizes the chat limits from the reported window before compressing", async () => {

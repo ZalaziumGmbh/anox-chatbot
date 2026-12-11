@@ -11,8 +11,9 @@ const {
 } = require("../../agents/aibitat/providers/helpers/tooled");
 const { ContextWindowCache } = require("../../helpers/contextWindowCache");
 
-// Used only when neither LiteLLM nor LITE_LLM_MODEL_TOKEN_LIMIT reports a window.
 const DEFAULT_CONTEXT_WINDOW = 4096;
+// A hung proxy must not hold a chat or the boot sequence.
+const MODEL_INFO_TIMEOUT_MS = 5_000;
 
 class LiteLLM {
   constructor(embedder = null, modelPreference = null) {
@@ -40,7 +41,7 @@ class LiteLLM {
   }
 
   log(text, ...args) {
-    console.log(`\x1b[36m[${this.className}]\x1b[0m ${text}`, ...args);
+    LiteLLM.#slog(text, ...args);
   }
 
   static #slog(text, ...args) {
@@ -50,13 +51,14 @@ class LiteLLM {
   async assertModelContextLimits() {
     if (this.limits !== null) return;
     await LiteLLM.contextWindows.ensure(this.model);
+    const contextWindow = this.promptWindowLimit();
     this.limits = {
-      history: this.promptWindowLimit() * 0.15,
-      system: this.promptWindowLimit() * 0.15,
-      user: this.promptWindowLimit() * 0.7,
+      history: contextWindow * 0.15,
+      system: contextWindow * 0.15,
+      user: contextWindow * 0.7,
     };
     this.log(
-      `${this.model} is using a max context window of ${this.promptWindowLimit()} tokens.`
+      `${this.model} is using a max context window of ${contextWindow} tokens.`
     );
   }
 
@@ -83,19 +85,21 @@ class LiteLLM {
    * @returns {Promise<Record<string, number>>} Context window by model name.
    */
   static async #fetchContextWindows() {
-    const apiKey = process.env.LITE_LLM_API_KEY ?? null;
+    const apiKey = process.env.LITE_LLM_API_KEY;
     const basePath = process.env.LITE_LLM_BASE_PATH.replace(/\/+$/, "");
     const response = await fetch(`${basePath}/model/info`, {
       headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+      signal: AbortSignal.timeout(MODEL_INFO_TIMEOUT_MS),
     });
-    if (!response.ok) throw new Error(`LiteLLM:/model/info ${response.status}`);
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new Error(`LiteLLM:/model/info ${response.status}`);
+    }
     const { data: deployments = [] } = await response.json();
     const windows = {};
-    for (const {
-      model_name: modelName,
-      model_info: modelInfo,
-    } of deployments) {
-      const window = Number(modelInfo?.max_input_tokens);
+    for (const deployment of deployments) {
+      const modelName = deployment.model_name;
+      const window = Number(deployment.model_info?.max_input_tokens);
       if (!modelName || !(window > 0)) continue;
       // One model name can have several deployments; only the smallest window fits all.
       windows[modelName] = Math.min(windows[modelName] ?? window, window);
@@ -121,7 +125,7 @@ class LiteLLM {
 
   /**
    * The window LiteLLM reports for the model. LITE_LLM_MODEL_TOKEN_LIMIT can only
-   * lower it, and applies alone when LiteLLM reports none.
+   * lower it, and applies alone when LiteLLM reports none; 4096 when neither is known.
    * @param {string} modelName
    * @returns {number}
    */

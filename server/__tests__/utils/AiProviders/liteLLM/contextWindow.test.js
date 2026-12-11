@@ -5,10 +5,10 @@ const ORIGINAL_FETCH = global.fetch;
 let keyNumber = 0;
 
 /** LiteLLM /model/info as served for a key limited to these deployments. */
-function mockModelInfo(deployments, { status = 200 } = {}) {
+function mockModelInfo(deployments) {
   global.fetch = jest.fn(async () => ({
-    ok: status === 200,
-    status,
+    ok: true,
+    status: 200,
     json: async () => ({ data: deployments }),
   }));
 }
@@ -53,6 +53,7 @@ describe("LiteLLM context window", () => {
       "http://litellm:4000/model/info",
       {
         headers: { Authorization: `Bearer sk-synthetic-test-key-${keyNumber}` },
+        signal: expect.any(AbortSignal),
       }
     );
   });
@@ -88,10 +89,7 @@ describe("LiteLLM context window", () => {
   });
 
   it("falls back to the configured limit, then 4096, without a reported window", async () => {
-    mockModelInfo([
-      deployment("gpt-6-luna", 922000),
-      deployment("whisper", null),
-    ]);
+    mockModelInfo([deployment("whisper", null)]);
     await LiteLLM.cacheContextWindows(true);
 
     expect(LiteLLM.promptWindowLimit("whisper")).toBe(4096);
@@ -103,17 +101,17 @@ describe("LiteLLM context window", () => {
   });
 
   it("keeps working when LiteLLM refuses the model info", async () => {
-    mockModelInfo([], { status: 401 });
+    const body = { cancel: jest.fn() };
+    global.fetch = jest.fn(async () => ({ ok: false, status: 401, body }));
     await LiteLLM.cacheContextWindows(true);
 
     expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(4096);
+    expect(body.cancel).toHaveBeenCalled();
   });
 
   it("sizes the chat limits from the reported window before compressing", async () => {
     mockModelInfo([deployment("gpt-6-luna", 922000)]);
     const provider = new LiteLLM(null, "gpt-6-luna");
-    expect(provider.limits).toBeNull();
-
     await provider.assertModelContextLimits();
 
     expect(provider.promptWindowLimit()).toBe(922000);

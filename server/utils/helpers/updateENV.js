@@ -203,7 +203,7 @@ const KEY_MAPPING = {
   },
   LiteLLMTokenLimit: {
     envKey: "LITE_LLM_MODEL_TOKEN_LIMIT",
-    checks: [nonZero],
+    checks: [],
   },
   LiteLLMBasePath: {
     envKey: "LITE_LLM_BASE_PATH",

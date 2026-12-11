@@ -12,7 +12,7 @@ const {
 const { ContextWindowCache } = require("../../helpers/contextWindowCache");
 
 const DEFAULT_CONTEXT_WINDOW = 4096;
-// A hung proxy must not hold the boot sequence or the first chats of a connection.
+// Bounds how long a hung proxy holds the boot and the first chats of a connection.
 const MODEL_INFO_TIMEOUT_MS = 5_000;
 // After a failed lookup, chats keep the cached or configured window until the retry.
 const RETRY_AFTER_FAILURE_MS = 30_000;
@@ -64,11 +64,19 @@ class LiteLLM {
     );
   }
 
-  /** The last failed /model/info lookup; see ensureContextWindow. */
-  static #lastFailure = { connection: null, failedAt: 0 };
+  /** /model/info lookups of the current connection; see ensureContextWindow. */
+  static #lookups = { connection: null, settled: false, failedAt: 0 };
 
   static #connection() {
     return `${process.env.LITE_LLM_BASE_PATH}|${process.env.LITE_LLM_API_KEY ?? ""}`;
+  }
+
+  /** A changed base path or key starts with a fresh record, like the cache does. */
+  static #currentLookups() {
+    const connection = LiteLLM.#connection();
+    if (LiteLLM.#lookups.connection !== connection)
+      LiteLLM.#lookups = { connection, settled: false, failedAt: 0 };
+    return LiteLLM.#lookups;
   }
 
   static #contextWindows = new ContextWindowCache({
@@ -87,42 +95,40 @@ class LiteLLM {
   }
 
   /**
-   * Keep the model's window current for chats and agent steps. They wait for
-   * /model/info only until the first windows of the connection have loaded. Later
+   * Keep the model's window current for chats and agent steps. They wait only for
+   * the first /model/info lookup of the connection, whatever its outcome. Later
    * refreshes run in the background while chats keep the known window, so a changed
-   * window applies from the next chat on. For RETRY_AFTER_FAILURE_MS after a failed
-   * lookup no request is made, so an unreachable proxy costs neither time nor log
-   * lines.
+   * window applies from the next chat on, and a model added to LiteLLM gets the
+   * configured or default window until the next refresh, at most five minutes. For
+   * RETRY_AFTER_FAILURE_MS after a failed lookup no request is made, so an
+   * unreachable proxy costs neither time nor log lines.
    * @param {string} model
    * @returns {Promise<void>} Never rejects.
    */
   static async ensureContextWindow(model) {
-    const { connection, failedAt } = LiteLLM.#lastFailure;
-    if (
-      connection === LiteLLM.#connection() &&
-      Date.now() - failedAt < RETRY_AFTER_FAILURE_MS
-    )
-      return;
+    const lookups = LiteLLM.#currentLookups();
+    if (Date.now() - lookups.failedAt < RETRY_AFTER_FAILURE_MS) return;
     const lookup = LiteLLM.#contextWindows.ensure(model);
-    if (LiteLLM.#contextWindows.size === 0) await lookup;
+    if (!lookups.settled) await lookup;
   }
 
   /**
    * LiteLLM lists the configured model_info of every model the key may use; the
    * proxy serves /model/info with and without the /v1 prefix of the base path.
-   * A failure is recorded for ensureContextWindow and rethrown, so the cache keeps
-   * the windows it has.
+   * The outcome is recorded for the connection the lookup started with, so a late
+   * answer after a settings change cannot touch the new connection. A failure is
+   * rethrown, so the cache keeps the windows it has.
    * @returns {Promise<Record<string, number>>} Context window by model name.
    */
   static async #fetchContextWindows() {
-    const connection = LiteLLM.#connection();
+    const lookups = LiteLLM.#currentLookups();
     try {
-      const windows = await LiteLLM.#requestContextWindows();
-      LiteLLM.#lastFailure = { connection: null, failedAt: 0 };
-      return windows;
+      return await LiteLLM.#requestContextWindows();
     } catch (error) {
-      LiteLLM.#lastFailure = { connection, failedAt: Date.now() };
+      lookups.failedAt = Date.now();
       throw error;
+    } finally {
+      lookups.settled = true;
     }
   }
 

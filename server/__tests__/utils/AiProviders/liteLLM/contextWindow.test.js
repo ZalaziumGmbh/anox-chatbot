@@ -208,9 +208,64 @@ describe("LiteLLM context window", () => {
 
     clock.mockReturnValue(startedAt + 31_000);
     await LiteLLM.ensureContextWindow("gpt-6-luna");
+    await settleBackgroundWork();
 
     expect(global.fetch).toHaveBeenCalledTimes(2);
     expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
+  });
+
+  it("holds chats only for the first lookup of a connection", async () => {
+    const startedAt = Date.now();
+    const clock = jest.spyOn(Date, "now").mockReturnValue(startedAt);
+    mockModelInfoFailure(503);
+    await LiteLLM.cacheContextWindows(true);
+
+    // A proxy that never answers; the chat goes on with the default window.
+    global.fetch = jest.fn(() => new Promise(() => {}));
+    clock.mockReturnValue(startedAt + 31_000);
+    await LiteLLM.ensureContextWindow("gpt-6-luna");
+    await settleBackgroundWork();
+
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(4096);
+  });
+
+  it("does not hold chats when LiteLLM reports no window at all", async () => {
+    const startedAt = Date.now();
+    const clock = jest.spyOn(Date, "now").mockReturnValue(startedAt);
+    mockModelInfo([deployment("custom-model", null)]);
+    await LiteLLM.cacheContextWindows(true);
+
+    global.fetch = jest.fn(() => new Promise(() => {}));
+    clock.mockReturnValue(startedAt + 6 * 60_000);
+    await LiteLLM.ensureContextWindow("custom-model");
+    await settleBackgroundWork();
+
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(LiteLLM.promptWindowLimit("custom-model")).toBe(4096);
+  });
+
+  it("keeps the pause of a new connection when an old lookup answers late", async () => {
+    let answerOldLookup;
+    global.fetch = jest.fn(
+      () => new Promise((resolve) => (answerOldLookup = resolve))
+    );
+    const oldLookup = LiteLLM.cacheContextWindows(true);
+    await settleBackgroundWork();
+
+    process.env.LITE_LLM_API_KEY = `${process.env.LITE_LLM_API_KEY}-rotated`;
+    mockModelInfoFailure(503);
+    await LiteLLM.cacheContextWindows(true);
+    answerOldLookup({
+      ok: true,
+      status: 200,
+      json: async () => ({ data: [] }),
+    });
+    await oldLookup;
+
+    await LiteLLM.ensureContextWindow("gpt-6-luna");
+    await settleBackgroundWork();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
   it("sizes the chat limits from the reported window before compressing", async () => {

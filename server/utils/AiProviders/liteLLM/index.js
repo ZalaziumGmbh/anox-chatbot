@@ -14,6 +14,8 @@ const { ContextWindowCache } = require("../../helpers/contextWindowCache");
 const DEFAULT_CONTEXT_WINDOW = 4096;
 // A hung proxy must not hold a chat or the boot sequence.
 const MODEL_INFO_TIMEOUT_MS = 5_000;
+// After a failed lookup, chats keep the cached or configured window until the retry.
+const RETRY_AFTER_FAILURE_MS = 30_000;
 
 class LiteLLM {
   constructor(embedder = null, modelPreference = null) {
@@ -63,9 +65,14 @@ class LiteLLM {
   }
 
   /** @see ContextWindowCache */
+  static #lastFailure = { connection: null, failedAt: 0 };
+
+  static #connection() {
+    return `${process.env.LITE_LLM_BASE_PATH}|${process.env.LITE_LLM_API_KEY ?? ""}`;
+  }
+
   static contextWindows = new ContextWindowCache({
-    connection: () =>
-      `${process.env.LITE_LLM_BASE_PATH}|${process.env.LITE_LLM_API_KEY ?? ""}`,
+    connection: () => LiteLLM.#connection(),
     fetchAll: () => LiteLLM.#fetchContextWindows(),
     log: (...args) => LiteLLM.#slog(...args),
   });
@@ -82,18 +89,24 @@ class LiteLLM {
   /**
    * LiteLLM lists the configured model_info of every model the key may use; the
    * proxy serves /model/info with and without the /v1 prefix of the base path.
-   * A failure counts as an empty answer, so the cache waits for its next refresh
-   * instead of asking again on every chat and agent step.
+   * A failed lookup is retried after RETRY_AFTER_FAILURE_MS instead of on every chat
+   * and agent step. It still throws, so the cache keeps the windows it has and asks
+   * again once the wait is over.
    * @returns {Promise<Record<string, number>>} Context window by model name.
    */
   static async #fetchContextWindows() {
+    const connection = LiteLLM.#connection();
+    const { connection: failedConnection, failedAt } = LiteLLM.#lastFailure;
+    if (
+      failedConnection === connection &&
+      Date.now() - failedAt < RETRY_AFTER_FAILURE_MS
+    )
+      throw new Error("/model/info failed recently; retrying shortly");
     try {
       return await LiteLLM.#requestContextWindows();
     } catch (error) {
-      LiteLLM.#slog(
-        `Context windows unavailable (${error.message}); using LITE_LLM_MODEL_TOKEN_LIMIT or ${DEFAULT_CONTEXT_WINDOW} tokens.`
-      );
-      return {};
+      LiteLLM.#lastFailure = { connection, failedAt: Date.now() };
+      throw error;
     }
   }
 

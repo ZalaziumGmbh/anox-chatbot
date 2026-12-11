@@ -107,9 +107,30 @@ describe("LiteLLM context window", () => {
 
     expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(4096);
     expect(body.cancel).toHaveBeenCalled();
-    // The failure is cached like an answer, so chats do not ask again each time.
+    // Chats right after the failure do not ask again.
     await LiteLLM.contextWindows.ensure("gpt-6-luna");
     expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries a failed lookup after a short wait, not after the cache period", async () => {
+    const startedAt = Date.now();
+    const clock = jest.spyOn(Date, "now").mockReturnValue(startedAt);
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 503, body: null })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: [deployment("gpt-6-luna", 922000)] }),
+      });
+    await LiteLLM.cacheContextWindows(true);
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(4096);
+
+    clock.mockReturnValue(startedAt + 31_000);
+    await LiteLLM.contextWindows.ensure("gpt-6-luna");
+
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
   });
 
   it("sizes the chat limits from the reported window before compressing", async () => {

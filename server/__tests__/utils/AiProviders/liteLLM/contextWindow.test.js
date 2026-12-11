@@ -13,11 +13,28 @@ function mockModelInfo(deployments) {
   }));
 }
 
+/** LiteLLM /model/info failing with this status. */
+function mockModelInfoFailure(status) {
+  global.fetch = jest.fn(async () => ({ ok: false, status, body: null }));
+}
+
 function deployment(modelName, maxInputTokens) {
   return {
     model_name: modelName,
     model_info: maxInputTokens ? { max_input_tokens: maxInputTokens } : {},
   };
+}
+
+/** Lines the window cache logged for failed lookups. */
+function loggedLookupErrors() {
+  return console.log.mock.calls.filter(([text]) =>
+    text.includes("Error caching")
+  );
+}
+
+/** Lets lookups started in the background run up to their next pending step. */
+function settleBackgroundWork() {
+  return new Promise((resolve) => setImmediate(resolve));
 }
 
 beforeEach(() => {
@@ -110,18 +127,11 @@ describe("LiteLLM context window", () => {
     // Chats right after the failure neither ask again nor log the error again.
     await LiteLLM.ensureContextWindow("gpt-6-luna");
     expect(global.fetch).toHaveBeenCalledTimes(1);
-    const errorLines = console.log.mock.calls.filter(([text]) =>
-      text.includes("Error caching")
-    );
-    expect(errorLines).toHaveLength(1);
+    expect(loggedLookupErrors()).toHaveLength(1);
   });
 
   it("lets a forced refresh ask again during the wait after a failure", async () => {
-    global.fetch = jest.fn(async () => ({
-      ok: false,
-      status: 503,
-      body: null,
-    }));
+    mockModelInfoFailure(503);
     await LiteLLM.cacheContextWindows(true);
 
     mockModelInfo([deployment("gpt-6-luna", 922000)]);
@@ -131,7 +141,7 @@ describe("LiteLLM context window", () => {
     expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
   });
 
-  it("refreshes a known window in the background instead of holding the chat", async () => {
+  it("refreshes known windows in the background instead of holding the chat", async () => {
     const startedAt = Date.now();
     const clock = jest.spyOn(Date, "now").mockReturnValue(startedAt);
     mockModelInfo([deployment("gpt-6-luna", 922000)]);
@@ -142,9 +152,16 @@ describe("LiteLLM context window", () => {
       () => new Promise((resolve) => (answerModelInfo = resolve))
     );
     clock.mockReturnValue(startedAt + 6 * 60_000);
-    // The proxy has not answered yet; the chat goes on with the known window.
+    // The proxy has not answered yet; chats go on with the known or configured window,
+    // also for a model LiteLLM reports no window for.
+    process.env.LITE_LLM_MODEL_TOKEN_LIMIT = "32000";
     await LiteLLM.ensureContextWindow("gpt-6-luna");
+    await LiteLLM.ensureContextWindow("unreported-model");
+    await settleBackgroundWork();
     expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(32000);
+    expect(LiteLLM.promptWindowLimit("unreported-model")).toBe(32000);
+    delete process.env.LITE_LLM_MODEL_TOKEN_LIMIT;
     expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
 
     answerModelInfo({
@@ -154,6 +171,25 @@ describe("LiteLLM context window", () => {
     });
     await LiteLLM.cacheContextWindows();
     expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(500000);
+  });
+
+  it("pauses lookups after a failed background refresh", async () => {
+    const startedAt = Date.now();
+    const clock = jest.spyOn(Date, "now").mockReturnValue(startedAt);
+    mockModelInfo([deployment("gpt-6-luna", 922000)]);
+    await LiteLLM.cacheContextWindows(true);
+
+    mockModelInfoFailure(503);
+    clock.mockReturnValue(startedAt + 6 * 60_000);
+    await LiteLLM.ensureContextWindow("gpt-6-luna");
+    await settleBackgroundWork();
+    clock.mockReturnValue(startedAt + 6 * 60_000 + 10_000);
+    await LiteLLM.ensureContextWindow("gpt-6-luna");
+    await settleBackgroundWork();
+
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(loggedLookupErrors()).toHaveLength(1);
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
   });
 
   it("retries a failed lookup after a short wait, not after the cache period", async () => {

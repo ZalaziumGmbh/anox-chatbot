@@ -12,7 +12,7 @@ const {
 const { ContextWindowCache } = require("../../helpers/contextWindowCache");
 
 const DEFAULT_CONTEXT_WINDOW = 4096;
-// A hung proxy must not hold the boot sequence or the first chat of a model.
+// A hung proxy must not hold the boot sequence or the first chats of a connection.
 const MODEL_INFO_TIMEOUT_MS = 5_000;
 // After a failed lookup, chats keep the cached or configured window until the retry.
 const RETRY_AFTER_FAILURE_MS = 30_000;
@@ -64,14 +64,14 @@ class LiteLLM {
     );
   }
 
-  /** @see ContextWindowCache */
+  /** The last failed /model/info lookup; see ensureContextWindow. */
   static #lastFailure = { connection: null, failedAt: 0 };
 
   static #connection() {
     return `${process.env.LITE_LLM_BASE_PATH}|${process.env.LITE_LLM_API_KEY ?? ""}`;
   }
 
-  static contextWindows = new ContextWindowCache({
+  static #contextWindows = new ContextWindowCache({
     connection: () => LiteLLM.#connection(),
     fetchAll: () => LiteLLM.#fetchContextWindows(),
     log: (...args) => LiteLLM.#slog(...args),
@@ -83,14 +83,16 @@ class LiteLLM {
    * @returns {Promise<void>}
    */
   static async cacheContextWindows(force = false) {
-    await LiteLLM.contextWindows.refresh({ force });
+    await LiteLLM.#contextWindows.refresh({ force });
   }
 
   /**
    * Keep the model's window current for chats and agent steps. They wait for
-   * /model/info only while no window is known for the model; a known window is
-   * refreshed in the background. For RETRY_AFTER_FAILURE_MS after a failed lookup
-   * no request is made, so an unreachable proxy costs neither time nor log lines.
+   * /model/info only until the first windows of the connection have loaded. Later
+   * refreshes run in the background while chats keep the known window, so a changed
+   * window applies from the next chat on. For RETRY_AFTER_FAILURE_MS after a failed
+   * lookup no request is made, so an unreachable proxy costs neither time nor log
+   * lines.
    * @param {string} model
    * @returns {Promise<void>} Never rejects.
    */
@@ -101,8 +103,8 @@ class LiteLLM {
       Date.now() - failedAt < RETRY_AFTER_FAILURE_MS
     )
       return;
-    const lookup = LiteLLM.contextWindows.ensure(model);
-    if (LiteLLM.contextWindows.get(model) === null) await lookup;
+    const lookup = LiteLLM.#contextWindows.ensure(model);
+    if (LiteLLM.#contextWindows.size === 0) await lookup;
   }
 
   /**
@@ -115,7 +117,9 @@ class LiteLLM {
   static async #fetchContextWindows() {
     const connection = LiteLLM.#connection();
     try {
-      return await LiteLLM.#requestContextWindows();
+      const windows = await LiteLLM.#requestContextWindows();
+      LiteLLM.#lastFailure = { connection: null, failedAt: 0 };
+      return windows;
     } catch (error) {
       LiteLLM.#lastFailure = { connection, failedAt: Date.now() };
       throw error;
@@ -168,7 +172,7 @@ class LiteLLM {
    * @returns {number}
    */
   static promptWindowLimit(modelName) {
-    const reported = LiteLLM.contextWindows.get(modelName);
+    const reported = LiteLLM.#contextWindows.get(modelName);
     const configured = Number(process.env.LITE_LLM_MODEL_TOKEN_LIMIT);
     if (!(configured > 0)) return reported ?? DEFAULT_CONTEXT_WINDOW;
     return reported ? Math.min(configured, reported) : configured;

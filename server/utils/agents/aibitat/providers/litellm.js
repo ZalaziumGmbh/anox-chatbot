@@ -42,7 +42,7 @@ class LiteLLMProvider extends InheritMultiple([Provider, UnTooled]) {
   }
 
   async #handleFunctionCallChat({ messages = [] }) {
-    await LiteLLM.contextWindows.ensure(this.model);
+    await LiteLLM.ensureContextWindow(this.model);
     return await this.client.chat.completions
       .create({
         model: this.model,
@@ -62,7 +62,7 @@ class LiteLLMProvider extends InheritMultiple([Provider, UnTooled]) {
   }
 
   async #handleFunctionCallStream({ messages = [] }) {
-    await LiteLLM.contextWindows.ensure(this.model);
+    await LiteLLM.ensureContextWindow(this.model);
     return await this.client.chat.completions.create({
       model: this.model,
       ...temperatureParam(this.temperature),
@@ -93,7 +93,7 @@ class LiteLLMProvider extends InheritMultiple([Provider, UnTooled]) {
     );
 
     try {
-      await LiteLLM.contextWindows.ensure(this.model);
+      await LiteLLM.ensureContextWindow(this.model);
       return await tooledStream(
         this.client,
         this.model,
@@ -133,7 +133,7 @@ class LiteLLMProvider extends InheritMultiple([Provider, UnTooled]) {
     }
 
     try {
-      await LiteLLM.contextWindows.ensure(this.model);
+      await LiteLLM.ensureContextWindow(this.model);
       const result = await tooledComplete(
         this.client,
         this.model,

@@ -48,6 +48,9 @@ const FORM = "application/x-www-form-urlencoded";
 describe("request body limits", () => {
   let server;
   let port;
+  // Keeps the connection open after a reply, so the client can finish uploading a
+  // body the server answered without reading.
+  const agent = new http.Agent({ keepAlive: true });
   const handledBodies = [];
   const bodiesSeenByAuthentication = [];
 
@@ -79,13 +82,14 @@ describe("request body limits", () => {
       const payload = Buffer.from(body);
       const request = http.request(
         {
+          agent,
           host: "127.0.0.1",
           port,
           path: route,
           method,
           headers: {
             "Content-Type": contentType,
-            // Node only chunks POST and PUT bodies by default, so name it for DELETE.
+            // Node does not chunk DELETE bodies by default, so set it explicitly.
             ...(chunked
               ? { "Transfer-Encoding": "chunked" }
               : { "Content-Length": payload.length }),
@@ -136,7 +140,10 @@ describe("request body limits", () => {
     port = server.address().port;
   });
 
-  afterAll(() => new Promise((resolve) => server.close(resolve)));
+  afterAll(() => {
+    agent.destroy();
+    return new Promise((resolve) => server.close(resolve));
+  });
 
   beforeEach(() => {
     handledBodies.length = 0;
@@ -360,9 +367,10 @@ describe("large body route wiring", () => {
   });
 
   test("the server parses bodies only through these limits, before its routes", () => {
+    // A source scan for the usual forms: body-parser and express.json() and the like.
     expect(
       relativeSources(
-        /require\(["']body-parser["']\)|express\.(json|text|urlencoded|raw)\(/
+        /require\(["']body-parser["']\)|express["')]*\.(json|text|urlencoded|raw)\(/
       )
     ).toEqual([path.join("utils", "middleware", "requestBody.js")]);
     const serverIndex = fs.readFileSync(

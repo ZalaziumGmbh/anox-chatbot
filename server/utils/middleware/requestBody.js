@@ -3,7 +3,7 @@ const bodyParser = require("body-parser");
 
 // Request bodies are parsed before routing and therefore before authentication, so
 // this is what any anonymous client can make the server hold in memory per request.
-// It is ample for logins, settings, prompts, edited messages and the public embed chat.
+// It is ample for logins, settings, prompts and the public embed chat.
 const DEFAULT_BODY_LIMIT = "1mb";
 
 // Chat messages with inline images, documents sent as text, embedding batches and

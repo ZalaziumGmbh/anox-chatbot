@@ -1108,7 +1108,7 @@ function apiDocumentEndpoints(app) {
 
   app.post(
     "/v1/document/move-files",
-    [validApiKey],
+    [validApiKey, largeRequestBody],
     async (request, response) => {
       /*
       #swagger.tags = ['Documents']

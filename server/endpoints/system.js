@@ -30,6 +30,7 @@ const { v4 } = require("uuid");
 const { SystemSettings } = require("../models/systemSettings");
 const { User } = require("../models/user");
 const { validatedRequest } = require("../utils/middleware/validatedRequest");
+const { largeRequestBody } = require("../utils/middleware/requestBody");
 const fs = require("fs");
 const path = require("path");
 const {
@@ -485,7 +486,11 @@ function systemEndpoints(app) {
 
   app.delete(
     "/system/remove-documents",
-    [validatedRequest, flexUserRoleValid([ROLES.admin, ROLES.manager])],
+    [
+      validatedRequest,
+      flexUserRoleValid([ROLES.admin, ROLES.manager]),
+      largeRequestBody,
+    ],
     async (request, response) => {
       try {
         const { names } = reqBody(request);
@@ -552,7 +557,11 @@ function systemEndpoints(app) {
 
   app.post(
     "/system/local-files/by-docpaths",
-    [validatedRequest, flexUserRoleValid([ROLES.admin, ROLES.manager])],
+    [
+      validatedRequest,
+      flexUserRoleValid([ROLES.admin, ROLES.manager]),
+      largeRequestBody,
+    ],
     async (request, response) => {
       try {
         const { docpaths = [] } = reqBody(request);

@@ -13,6 +13,7 @@ const {
   ROLES,
 } = require("../utils/middleware/multiUserProtected");
 const { validatedRequest } = require("../utils/middleware/validatedRequest");
+const { largeRequestBody } = require("../utils/middleware/requestBody");
 const fs = require("fs");
 const path = require("path");
 
@@ -58,7 +59,11 @@ function documentEndpoints(app) {
 
   app.post(
     "/document/move-files",
-    [validatedRequest, flexUserRoleValid([ROLES.admin, ROLES.manager])],
+    [
+      validatedRequest,
+      flexUserRoleValid([ROLES.admin, ROLES.manager]),
+      largeRequestBody,
+    ],
     async (request, response) => {
       try {
         const { files } = reqBody(request);

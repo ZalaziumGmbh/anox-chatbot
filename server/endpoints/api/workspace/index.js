@@ -457,7 +457,7 @@ function apiWorkspaceEndpoints(app) {
 
   app.post(
     "/v1/workspace/:slug/update-embeddings",
-    [validApiKey],
+    [validApiKey, largeRequestBody],
     async (request, response) => {
       /*
     #swagger.tags = ['Workspaces']

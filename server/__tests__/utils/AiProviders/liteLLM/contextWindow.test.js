@@ -128,22 +128,33 @@ describe("LiteLLM context window", () => {
     expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(4096);
   });
 
-  it("fails on an answer that is not a model list and skips unusable entries", async () => {
+  it("treats an answer without a model list as a failed lookup", async () => {
     global.fetch = jest.fn(async () => ({
       ok: true,
       status: 200,
-      json: async () => ({ data: { error: "not a list" } }),
+      json: async () => ({ detail: "not a model list" }),
     }));
     await LiteLLM.cacheContextWindows(true);
-    expect(loggedLookupErrors()).toHaveLength(1);
+    // Failed, so the chat right after it pauses instead of asking again.
+    await LiteLLM.ensureContextWindow("gpt-6-luna");
 
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(loggedLookupErrors()).toHaveLength(1);
+  });
+
+  it("skips entries without a usable window", async () => {
     mockModelInfo([
       null,
       deployment("endless-model", "Infinity"),
+      deployment("fraction-model", 0.5),
+      deployment("constructor", 200000),
       deployment("gpt-6-luna", 922000),
     ]);
     await LiteLLM.cacheContextWindows(true);
+
     expect(LiteLLM.promptWindowLimit("endless-model")).toBe(4096);
+    expect(LiteLLM.promptWindowLimit("fraction-model")).toBe(4096);
+    expect(LiteLLM.promptWindowLimit("constructor")).toBe(200000);
     expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
   });
 

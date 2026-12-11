@@ -144,15 +144,17 @@ class LiteLLM {
     }
     const body = await response.json();
     // A proxy without models may answer data: null; any other non-list is an error.
-    const deployments = body?.data ?? [];
+    const deployments = body?.data === null ? [] : body?.data;
     if (!Array.isArray(deployments))
       throw new Error("LiteLLM:/model/info answered without a model list");
-    const windows = {};
+    // No prototype, so model names such as "constructor" stay plain keys.
+    const windows = Object.create(null);
     for (const deployment of deployments) {
       const modelName = deployment?.model_name;
       const window = Number(deployment?.model_info?.max_input_tokens);
-      if (!modelName || !Number.isFinite(window) || window <= 0) continue;
-      // One model name can have several deployments; only the smallest window fits all.
+      if (!modelName || !Number.isInteger(window) || window <= 0) continue;
+      // One model name can have several deployments; the smallest reported window
+      // fits all of them. Deployments without a window are skipped.
       windows[modelName] = Math.min(windows[modelName] ?? window, window);
     }
     return windows;

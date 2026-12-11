@@ -10,6 +10,7 @@ const {
 } = require("../../../utils/helpers");
 const { multiUserMode, reqBody, toBoundedInt } = require("../../../utils/http");
 const { validApiKey } = require("../../../utils/middleware/validApiKey");
+const { largeRequestBody } = require("../../../utils/middleware/requestBody");
 const { VALID_CHAT_MODE } = require("../../../utils/chats/stream");
 const { EventLogs } = require("../../../models/eventLogs");
 const {
@@ -456,7 +457,7 @@ function apiWorkspaceEndpoints(app) {
 
   app.post(
     "/v1/workspace/:slug/update-embeddings",
-    [validApiKey],
+    [validApiKey, largeRequestBody],
     async (request, response) => {
       /*
     #swagger.tags = ['Workspaces']
@@ -602,7 +603,7 @@ function apiWorkspaceEndpoints(app) {
 
   app.post(
     "/v1/workspace/:slug/chat",
-    [validApiKey],
+    [validApiKey, largeRequestBody],
     async (request, response) => {
       /*
    #swagger.tags = ['Workspaces']
@@ -736,7 +737,7 @@ function apiWorkspaceEndpoints(app) {
 
   app.post(
     "/v1/workspace/:slug/stream-chat",
-    [validApiKey],
+    [validApiKey, largeRequestBody],
     async (request, response) => {
       /*
    #swagger.tags = ['Workspaces']

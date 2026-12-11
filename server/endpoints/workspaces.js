@@ -21,6 +21,7 @@ const {
   usesModelRouter,
 } = require("../utils/helpers/reasoningEffort");
 const { validatedRequest } = require("../utils/middleware/validatedRequest");
+const { largeRequestBody } = require("../utils/middleware/requestBody");
 const { Telemetry } = require("../models/telemetry");
 const {
   flexUserRoleValid,
@@ -232,7 +233,11 @@ function workspaceEndpoints(app) {
 
   app.post(
     "/workspace/:slug/update-embeddings",
-    [validatedRequest, flexUserRoleValid([ROLES.admin, ROLES.manager])],
+    [
+      validatedRequest,
+      flexUserRoleValid([ROLES.admin, ROLES.manager]),
+      largeRequestBody,
+    ],
     async (request, response) => {
       try {
         const user = await userFromSession(request, response);

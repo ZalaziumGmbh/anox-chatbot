@@ -9,6 +9,7 @@ const {
 const { dumpENV, updateENV } = require("../../../utils/helpers/updateENV");
 const { reqBody } = require("../../../utils/http");
 const { validApiKey } = require("../../../utils/middleware/validApiKey");
+const { largeRequestBody } = require("../../../utils/middleware/requestBody");
 
 function apiSystemEndpoints(app) {
   if (!app) return;
@@ -218,7 +219,7 @@ function apiSystemEndpoints(app) {
   );
   app.delete(
     "/v1/system/remove-documents",
-    [validApiKey],
+    [validApiKey, largeRequestBody],
     async (request, response) => {
       /*
       #swagger.tags = ['System Settings']

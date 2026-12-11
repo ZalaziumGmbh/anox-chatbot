@@ -49,6 +49,11 @@ async function eagerLoadContextWindows() {
       await LlmmanLLM.cacheContextWindows(true);
       log("llmman");
       break;
+    case "litellm":
+      const { LiteLLM } = require("../AiProviders/liteLLM");
+      await LiteLLM.cacheContextWindows(true);
+      log("LiteLLM");
+      break;
   }
 }
 

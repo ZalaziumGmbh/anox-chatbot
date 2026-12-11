@@ -9,6 +9,10 @@ const {
 const {
   temperatureParam,
 } = require("../../agents/aibitat/providers/helpers/tooled");
+const { ContextWindowCache } = require("../../helpers/contextWindowCache");
+
+// Used only when neither LiteLLM nor LITE_LLM_MODEL_TOKEN_LIMIT reports a window.
+const DEFAULT_CONTEXT_WINDOW = 4096;
 
 class LiteLLM {
   constructor(embedder = null, modelPreference = null) {
@@ -27,11 +31,9 @@ class LiteLLM {
     this.model = modelPreference ?? process.env.LITE_LLM_MODEL_PREF ?? null;
 
     if (!this.model) throw new Error("LiteLLM must have a valid model set.");
-    this.limits = {
-      history: this.promptWindowLimit() * 0.15,
-      system: this.promptWindowLimit() * 0.15,
-      user: this.promptWindowLimit() * 0.7,
-    };
+    // Limits are resolved in assertModelContextLimits; start the lookup now.
+    this.limits = null;
+    LiteLLM.contextWindows.ensure(this.model);
 
     this.embedder = embedder ?? new NativeEmbedder();
     this.log(`Inference API: ${this.basePath} Model: ${this.model}`);
@@ -39,6 +41,66 @@ class LiteLLM {
 
   log(text, ...args) {
     console.log(`\x1b[36m[${this.className}]\x1b[0m ${text}`, ...args);
+  }
+
+  static #slog(text, ...args) {
+    console.log(`\x1b[36m[LiteLLM]\x1b[0m ${text}`, ...args);
+  }
+
+  async assertModelContextLimits() {
+    if (this.limits !== null) return;
+    await LiteLLM.contextWindows.ensure(this.model);
+    this.limits = {
+      history: this.promptWindowLimit() * 0.15,
+      system: this.promptWindowLimit() * 0.15,
+      user: this.promptWindowLimit() * 0.7,
+    };
+    this.log(
+      `${this.model} is using a max context window of ${this.promptWindowLimit()} tokens.`
+    );
+  }
+
+  /** @see ContextWindowCache */
+  static contextWindows = new ContextWindowCache({
+    connection: () =>
+      `${process.env.LITE_LLM_BASE_PATH}|${process.env.LITE_LLM_API_KEY ?? ""}`,
+    fetchAll: () => LiteLLM.#fetchContextWindows(),
+    log: (...args) => LiteLLM.#slog(...args),
+  });
+
+  /**
+   * Refresh the context windows of every model the key may use.
+   * @param {boolean} force - Refresh even if the cached inventory has not expired.
+   * @returns {Promise<void>}
+   */
+  static async cacheContextWindows(force = false) {
+    await LiteLLM.contextWindows.refresh({ force });
+  }
+
+  /**
+   * LiteLLM lists the configured model_info of every model the key may use; the
+   * proxy serves /model/info with and without the /v1 prefix of the base path.
+   * @returns {Promise<Record<string, number>>} Context window by model name.
+   */
+  static async #fetchContextWindows() {
+    const apiKey = process.env.LITE_LLM_API_KEY ?? null;
+    const basePath = process.env.LITE_LLM_BASE_PATH.replace(/\/+$/, "");
+    const response = await fetch(`${basePath}/model/info`, {
+      headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+    });
+    if (!response.ok) throw new Error(`LiteLLM:/model/info ${response.status}`);
+    const { data: deployments = [] } = await response.json();
+    const windows = {};
+    for (const {
+      model_name: modelName,
+      model_info: modelInfo,
+    } of deployments) {
+      const window = Number(modelInfo?.max_input_tokens);
+      if (!modelName || !(window > 0)) continue;
+      // One model name can have several deployments; only the smallest window fits all.
+      windows[modelName] = Math.min(windows[modelName] ?? window, window);
+    }
+    return windows;
   }
 
   #appendContext(contextTexts = []) {
@@ -57,20 +119,21 @@ class LiteLLM {
     return "streamGetChatCompletion" in this;
   }
 
-  static promptWindowLimit(_modelName) {
-    const limit = process.env.LITE_LLM_MODEL_TOKEN_LIMIT || 4096;
-    if (!limit || isNaN(Number(limit)))
-      throw new Error("No token context limit was set.");
-    return Number(limit);
+  /**
+   * The window LiteLLM reports for the model. LITE_LLM_MODEL_TOKEN_LIMIT can only
+   * lower it, and applies alone when LiteLLM reports none.
+   * @param {string} modelName
+   * @returns {number}
+   */
+  static promptWindowLimit(modelName) {
+    const reported = LiteLLM.contextWindows.get(modelName);
+    const configured = Number(process.env.LITE_LLM_MODEL_TOKEN_LIMIT);
+    if (!(configured > 0)) return reported ?? DEFAULT_CONTEXT_WINDOW;
+    return reported ? Math.min(configured, reported) : configured;
   }
 
-  // Ensure the user set a value for the token limit
-  // and if undefined - assume 4096 window.
   promptWindowLimit() {
-    const limit = process.env.LITE_LLM_MODEL_TOKEN_LIMIT || 4096;
-    if (!limit || isNaN(Number(limit)))
-      throw new Error("No token context limit was set.");
-    return Number(limit);
+    return this.constructor.promptWindowLimit(this.model);
   }
 
   // Short circuit since we have no idea if the model is valid or not
@@ -198,6 +261,7 @@ class LiteLLM {
   }
 
   async compressMessages(promptArgs = {}, rawHistory = []) {
+    await this.assertModelContextLimits();
     const { messageArrayCompressor } = require("../../helpers/chat");
     const messageArray = this.constructPrompt(promptArgs);
     return await messageArrayCompressor(this, messageArray, rawHistory);

@@ -1,0 +1,135 @@
+const { LiteLLM } = require("../../../../utils/AiProviders/liteLLM");
+
+const ORIGINAL_ENV = process.env;
+const ORIGINAL_FETCH = global.fetch;
+let keyNumber = 0;
+
+/** LiteLLM /model/info as served for a key limited to these deployments. */
+function mockModelInfo(deployments, { status = 200 } = {}) {
+  global.fetch = jest.fn(async () => ({
+    ok: status === 200,
+    status,
+    json: async () => ({ data: deployments }),
+  }));
+}
+
+function deployment(modelName, maxInputTokens) {
+  return {
+    model_name: modelName,
+    model_info: maxInputTokens ? { max_input_tokens: maxInputTokens } : {},
+  };
+}
+
+beforeEach(() => {
+  keyNumber += 1;
+  // A new key is a new connection, so every test starts with an empty cache.
+  process.env = {
+    ...ORIGINAL_ENV,
+    LITE_LLM_BASE_PATH: "http://litellm:4000",
+    LITE_LLM_API_KEY: `sk-synthetic-test-key-${keyNumber}`,
+    LITE_LLM_MODEL_PREF: "gpt-6-luna",
+  };
+  delete process.env.LITE_LLM_MODEL_TOKEN_LIMIT;
+  jest.spyOn(console, "log").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  process.env = ORIGINAL_ENV;
+  global.fetch = ORIGINAL_FETCH;
+  jest.restoreAllMocks();
+});
+
+describe("LiteLLM context window", () => {
+  it("uses the window LiteLLM reports for each model", async () => {
+    mockModelInfo([
+      deployment("gpt-6-luna", 922000),
+      deployment("zalazium-fast", 229376),
+    ]);
+    await LiteLLM.cacheContextWindows(true);
+
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
+    expect(LiteLLM.promptWindowLimit("zalazium-fast")).toBe(229376);
+    expect(global.fetch).toHaveBeenCalledWith(
+      "http://litellm:4000/model/info",
+      {
+        headers: { Authorization: `Bearer sk-synthetic-test-key-${keyNumber}` },
+      }
+    );
+  });
+
+  it("keeps the /v1 prefix of the base path and drops a trailing slash", async () => {
+    process.env.LITE_LLM_BASE_PATH = "http://litellm:4000/v1/";
+    mockModelInfo([deployment("gpt-6-luna", 922000)]);
+    await LiteLLM.cacheContextWindows(true);
+
+    expect(global.fetch.mock.calls[0][0]).toBe(
+      "http://litellm:4000/v1/model/info"
+    );
+  });
+
+  it("uses the smallest window when a model has several deployments", async () => {
+    mockModelInfo([
+      deployment("anox-pro", 922000),
+      deployment("anox-pro", 400000),
+    ]);
+    await LiteLLM.cacheContextWindows(true);
+
+    expect(LiteLLM.promptWindowLimit("anox-pro")).toBe(400000);
+  });
+
+  it("lets the configured limit lower the reported window but never raise it", async () => {
+    mockModelInfo([deployment("gpt-6-luna", 922000)]);
+    await LiteLLM.cacheContextWindows(true);
+
+    process.env.LITE_LLM_MODEL_TOKEN_LIMIT = "100000";
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(100000);
+    process.env.LITE_LLM_MODEL_TOKEN_LIMIT = "2000000";
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
+  });
+
+  it("falls back to the configured limit, then 4096, without a reported window", async () => {
+    mockModelInfo([
+      deployment("gpt-6-luna", 922000),
+      deployment("whisper", null),
+    ]);
+    await LiteLLM.cacheContextWindows(true);
+
+    expect(LiteLLM.promptWindowLimit("whisper")).toBe(4096);
+    expect(LiteLLM.promptWindowLimit("unknown-model")).toBe(4096);
+    process.env.LITE_LLM_MODEL_TOKEN_LIMIT = "32000";
+    expect(LiteLLM.promptWindowLimit("unknown-model")).toBe(32000);
+    process.env.LITE_LLM_MODEL_TOKEN_LIMIT = "not a number";
+    expect(LiteLLM.promptWindowLimit("unknown-model")).toBe(4096);
+  });
+
+  it("keeps working when LiteLLM refuses the model info", async () => {
+    mockModelInfo([], { status: 401 });
+    await LiteLLM.cacheContextWindows(true);
+
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(4096);
+  });
+
+  it("sizes the chat limits from the reported window before compressing", async () => {
+    mockModelInfo([deployment("gpt-6-luna", 922000)]);
+    const provider = new LiteLLM(null, "gpt-6-luna");
+    expect(provider.limits).toBeNull();
+
+    await provider.assertModelContextLimits();
+
+    expect(provider.promptWindowLimit()).toBe(922000);
+    expect(provider.limits).toEqual({
+      history: 922000 * 0.15,
+      system: 922000 * 0.15,
+      user: 922000 * 0.7,
+    });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives agents the reported window for their tool output budgets", async () => {
+    mockModelInfo([deployment("gpt-6-luna", 922000)]);
+    await LiteLLM.cacheContextWindows(true);
+    const Provider = require("../../../../utils/agents/aibitat/providers/ai-provider");
+
+    expect(Provider.contextLimit("litellm", "gpt-6-luna")).toBe(922000);
+  });
+});

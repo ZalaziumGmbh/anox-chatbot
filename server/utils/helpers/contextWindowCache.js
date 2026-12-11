@@ -76,7 +76,10 @@ class ContextWindowCache {
     return this.#current().windows.size;
   }
 
-  /** Whether the inventory of the current connection has loaded at least once. */
+  /**
+   * Whether the inventory of the current connection has loaded at least once.
+   * Only `refresh` sets it; lookups through `fetchOne` do not.
+   */
   get inventoryLoaded() {
     return this.#current().inventoryExpiresAt > 0;
   }

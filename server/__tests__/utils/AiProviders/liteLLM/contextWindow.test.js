@@ -117,6 +117,14 @@ describe("LiteLLM context window", () => {
     expect(LiteLLM.promptWindowLimit("unknown-model")).toBe(4096);
   });
 
+  it("treats an answer without a model list as loaded without windows", async () => {
+    mockModelInfo(null);
+    await LiteLLM.cacheContextWindows(true);
+
+    expect(loggedLookupErrors()).toHaveLength(0);
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(4096);
+  });
+
   it("keeps working when LiteLLM refuses the model info", async () => {
     const body = { cancel: jest.fn() };
     global.fetch = jest.fn(async () => ({ ok: false, status: 401, body }));

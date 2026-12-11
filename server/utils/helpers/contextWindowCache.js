@@ -76,6 +76,11 @@ class ContextWindowCache {
     return this.#current().windows.size;
   }
 
+  /** Whether the inventory of the current connection has loaded at least once. */
+  get inventoryLoaded() {
+    return this.#current().inventoryExpiresAt > 0;
+  }
+
   /**
    * @param {string} model
    * @returns {number|null} The cached context window, expired or not.

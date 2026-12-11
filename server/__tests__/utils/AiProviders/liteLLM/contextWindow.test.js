@@ -192,7 +192,7 @@ describe("LiteLLM context window", () => {
     expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
   });
 
-  it("retries a failed lookup after a short wait, not after the cache period", async () => {
+  it("holds the first chat after the pause for the retry of a failed boot lookup", async () => {
     const startedAt = Date.now();
     const clock = jest.spyOn(Date, "now").mockReturnValue(startedAt);
     global.fetch = jest
@@ -208,26 +208,22 @@ describe("LiteLLM context window", () => {
 
     clock.mockReturnValue(startedAt + 31_000);
     await LiteLLM.ensureContextWindow("gpt-6-luna");
-    await settleBackgroundWork();
 
     expect(global.fetch).toHaveBeenCalledTimes(2);
     expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
   });
 
-  it("holds chats only for the first lookup of a connection", async () => {
+  it("ends the pause when the clock is set back after a failure", async () => {
     const startedAt = Date.now();
     const clock = jest.spyOn(Date, "now").mockReturnValue(startedAt);
     mockModelInfoFailure(503);
     await LiteLLM.cacheContextWindows(true);
 
-    // A proxy that never answers; the chat goes on with the default window.
-    global.fetch = jest.fn(() => new Promise(() => {}));
-    clock.mockReturnValue(startedAt + 31_000);
+    mockModelInfo([deployment("gpt-6-luna", 922000)]);
+    clock.mockReturnValue(startedAt - 60 * 60_000);
     await LiteLLM.ensureContextWindow("gpt-6-luna");
-    await settleBackgroundWork();
 
-    expect(global.fetch).toHaveBeenCalledTimes(1);
-    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(4096);
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
   });
 
   it("does not hold chats when LiteLLM reports no window at all", async () => {
@@ -266,6 +262,51 @@ describe("LiteLLM context window", () => {
     await LiteLLM.ensureContextWindow("gpt-6-luna");
     await settleBackgroundWork();
     expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps holding chats of a new connection while an old lookup fails late", async () => {
+    let answerOldLookup;
+    global.fetch = jest.fn(
+      () => new Promise((resolve) => (answerOldLookup = resolve))
+    );
+    const oldLookup = LiteLLM.cacheContextWindows(true);
+    await settleBackgroundWork();
+
+    process.env.LITE_LLM_API_KEY = `${process.env.LITE_LLM_API_KEY}-rotated`;
+    let answerNewLookup;
+    global.fetch = jest.fn(
+      () => new Promise((resolve) => (answerNewLookup = resolve))
+    );
+    let chatContinued = false;
+    const chat = LiteLLM.ensureContextWindow("gpt-6-luna").then(
+      () => (chatContinued = true)
+    );
+    answerOldLookup({ ok: false, status: 503, body: null });
+    await oldLookup;
+    await settleBackgroundWork();
+    expect(chatContinued).toBe(false);
+
+    answerNewLookup({
+      ok: true,
+      status: 200,
+      json: async () => ({ data: [deployment("gpt-6-luna", 922000)] }),
+    });
+    await chat;
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
+  });
+
+  it("holds chats again after switching back to an earlier connection", async () => {
+    const firstKey = process.env.LITE_LLM_API_KEY;
+    mockModelInfo([deployment("gpt-6-luna", 922000)]);
+    await LiteLLM.cacheContextWindows(true);
+
+    process.env.LITE_LLM_API_KEY = `${firstKey}-other`;
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(4096);
+    process.env.LITE_LLM_API_KEY = firstKey;
+    await LiteLLM.ensureContextWindow("gpt-6-luna");
+
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(LiteLLM.promptWindowLimit("gpt-6-luna")).toBe(922000);
   });
 
   it("sizes the chat limits from the reported window before compressing", async () => {

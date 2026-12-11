@@ -203,7 +203,8 @@ const KEY_MAPPING = {
   },
   LiteLLMTokenLimit: {
     envKey: "LITE_LLM_MODEL_TOKEN_LIMIT",
-    checks: [nonZero],
+    // Optional cap: empty clears it, otherwise a whole number above zero.
+    checks: [optionalTokenLimit],
   },
   LiteLLMBasePath: {
     envKey: "LITE_LLM_BASE_PATH",
@@ -1139,6 +1140,15 @@ function isNotEmpty(input = "") {
 function nonZero(input = "") {
   if (isNaN(Number(input))) return "Value must be a number";
   return Number(input) <= 0 ? "Value must be greater than zero" : null;
+}
+
+// Optional token limits: empty clears the value, otherwise a whole number above zero.
+function optionalTokenLimit(input = "") {
+  if (String(input ?? "").trim() === "") return null;
+  const value = Number(input);
+  return Number.isInteger(value) && value > 0
+    ? null
+    : "Context window must be a whole number greater than zero.";
 }
 
 // Zero is allowed and means the field is omitted from the request payload.

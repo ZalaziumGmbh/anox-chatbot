@@ -77,6 +77,14 @@ class ContextWindowCache {
   }
 
   /**
+   * Whether the inventory of the current connection has loaded at least once.
+   * Only `refresh` sets it; lookups through `fetchOne` do not.
+   */
+  get inventoryLoaded() {
+    return this.#current().inventoryExpiresAt > 0;
+  }
+
+  /**
    * @param {string} model
    * @returns {number|null} The cached context window, expired or not.
    */

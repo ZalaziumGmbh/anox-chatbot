@@ -143,13 +143,15 @@ class LiteLLM {
       throw new Error(`LiteLLM:/model/info ${response.status}`);
     }
     const body = await response.json();
-    // A proxy without models may answer data: null, which counts as no windows.
-    const deployments = Array.isArray(body?.data) ? body.data : [];
+    // A proxy without models may answer data: null; any other non-list is an error.
+    const deployments = body?.data ?? [];
+    if (!Array.isArray(deployments))
+      throw new Error("LiteLLM:/model/info answered without a model list");
     const windows = {};
     for (const deployment of deployments) {
       const modelName = deployment?.model_name;
       const window = Number(deployment?.model_info?.max_input_tokens);
-      if (!modelName || !(window > 0)) continue;
+      if (!modelName || !Number.isFinite(window) || window <= 0) continue;
       // One model name can have several deployments; only the smallest window fits all.
       windows[modelName] = Math.min(windows[modelName] ?? window, window);
     }

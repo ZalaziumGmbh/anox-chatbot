@@ -17,6 +17,7 @@ const {
   modelsDevReasoningCapabilities,
   reasoningParams,
   createWithReasoningSummaryFallback,
+  checkResponseEvent,
 } = require("../../helpers/reasoningEffort");
 
 class OpenAiLLM {
@@ -276,6 +277,7 @@ class OpenAiLLM {
 
       try {
         for await (const chunk of stream) {
+          checkResponseEvent(chunk);
           if (chunk.type === "response.reasoning_summary_text.delta") {
             if (!chunk.delta) continue;
             if (!reasoningOpen) {
@@ -328,6 +330,7 @@ class OpenAiLLM {
           }
         }
       } catch (e) {
+        response.removeListener("close", handleAbort);
         // Cancelling the upstream request rejects the iterator - that is the
         // client leaving, not a failure, so it is not reported as an error.
         if (isAbortError(e)) {

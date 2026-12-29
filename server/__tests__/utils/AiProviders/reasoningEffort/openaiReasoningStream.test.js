@@ -39,19 +39,34 @@ async function runChatStream(events) {
   const written = [];
   const response = {
     write: (data) =>
-      written.push(
-        JSON.parse(String(data).replace(/^data: /, "")).textResponse
-      ),
+      written.push(JSON.parse(String(data).replace(/^data: /, ""))),
     on: jest.fn(),
     removeListener: jest.fn(),
   };
   const fullText = await llm.handleStream(response, fakeStream(events), {
     uuid: "uuid",
   });
-  return { fullText, streamed: written.join("") };
+  return {
+    fullText,
+    streamed: written.map((event) => event.textResponse).join(""),
+    lastEvent: written.at(-1),
+  };
 }
 
 describe("OpenAiLLM.handleStream reasoning summaries", () => {
+  it.each([
+    { type: "error", message: "Stream error" },
+    { type: "response.failed", response: { error: { message: "Stream error" } } },
+  ])("closes on $type and preserves partial output", async (failure) => {
+    const { fullText, lastEvent } = await runChatStream([text("Hi"), failure]);
+    expect(fullText).toBe("Hi");
+    expect(lastEvent).toMatchObject({
+      type: "abort",
+      close: true,
+      error: "Stream error",
+    });
+  });
+
   it("wraps the reasoning summary in a think block before the answer", async () => {
     const { fullText, streamed } = await runChatStream([
       summary("Counting "),

@@ -5,7 +5,7 @@
     3001,
     3000
   ],
-  "updateContentCommand": "yarn --frozen-lockfile && cd server && yarn && cd ../collector && PUPPETEER_DOWNLOAD_BASE_URL=https://storage.googleapis.com/chrome-for-testing-public yarn && cd ../frontend && yarn && cd .. && yarn setup:envs && yarn prisma:setup && echo \"Please run yarn dev:server, yarn dev:collector, and yarn dev:frontend in separate terminal tabs.\"",
+  "updateContentCommand": "yarn --frozen-lockfile && cd server && yarn && cd ../collector && PUPPETEER_CHROME_HEADLESS_SHELL_SKIP_DOWNLOAD=true yarn && cd ../frontend && yarn && cd .. && yarn setup:envs && yarn prisma:setup && echo \"Please run yarn dev:server, yarn dev:collector, and yarn dev:frontend in separate terminal tabs.\"",
   "postCreateCommand": "sh .devcontainer/setup.sh",
   "portsAttributes": {
     "3001": {

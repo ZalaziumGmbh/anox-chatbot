@@ -5,6 +5,7 @@ const { safeJsonParse } = require("../../../../http");
 const { temperatureParam } = require("./tooled.js");
 const {
   createWithReasoningSummaryFallback,
+  checkResponseEvent,
 } = require("../../../../helpers/reasoningEffort");
 
 /**
@@ -191,11 +192,7 @@ async function responsesTooledStream(
     };
 
     for await (const chunk of response) {
-      if (chunk.type === "response.failed") {
-        throw new Error(
-          chunk.response?.error?.message || "Responses API request failed"
-        );
-      }
+      checkResponseEvent(chunk);
 
       if (chunk.type === "response.reasoning_summary_text.delta") {
         if (!chunk.delta) continue;

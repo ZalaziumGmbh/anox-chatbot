@@ -17,7 +17,10 @@ async function asOfficeMime({
   console.log(`-- Working ${filename} --`);
   let content = "";
   try {
-    content = await officeParser.parseOfficeAsync(fullFilePath);
+    const document = await officeParser.parseOffice(fullFilePath, {
+      allowRemoteAssets: false,
+    });
+    content = (await document.to("text", { includeImages: false })).value;
   } catch (error) {
     console.error(`Could not parse office or office-like file`, error);
   }

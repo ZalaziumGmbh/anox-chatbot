@@ -219,6 +219,17 @@ function isReasoningSummaryRefusal(error) {
   );
 }
 
+// The SDK can yield a standalone error event instead of rejecting the iterator.
+function checkResponseEvent(event) {
+  if (event.type === "response.failed" || event.type === "error") {
+    throw new Error(
+      event.response?.error?.message ||
+        event.message ||
+        "Responses API request failed"
+    );
+  }
+}
+
 /**
  * Sends an OpenAI Responses API request, retrying once without the reasoning
  * summary when the organization is not allowed to receive summaries.
@@ -348,6 +359,7 @@ module.exports = {
   resolveReasoningEffort,
   usesModelRouter,
   createWithReasoningSummaryFallback,
+  checkResponseEvent,
   resetReasoningSummaryFallback,
   capabilityCache,
 };

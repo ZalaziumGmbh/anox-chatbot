@@ -65,7 +65,7 @@ RUN echo "Need to patch Puppeteer x Chromium support for ARM86 - installing dep!
     unzip chrome-linux.zip && \
     rm -rf chrome-linux.zip
 
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV PUPPETEER_SKIP_DOWNLOAD=true
 ENV CHROME_PATH=/app/chrome-linux/chrome
 ENV PUPPETEER_EXECUTABLE_PATH=/app/chrome-linux/chrome
 
@@ -83,7 +83,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3008,DL3013
 RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends \
-        curl gnupg libgfortran5 libgbm1 tzdata netcat-openbsd \
+        unzip curl gnupg libgfortran5 libgbm1 tzdata netcat-openbsd \
         libasound2t64 libatk1.0-0 libc6 libcairo2 libcups2 libdbus-1-3 libexpat1 libfontconfig1 \
         libgcc1 libglib2.0-0 libgtk-3-0 libnspr4 libpango-1.0-0 libx11-6 libx11-xcb1 libxcb1 \
         libxcomposite1 libxcursor1 libxdamage1 libxext6 libxfixes3 libxi6 libxrandr2 libxrender1 \
@@ -153,14 +153,15 @@ COPY --chown=anythingllm:anythingllm ./server /app/server/
 WORKDIR /app/server
 # Optional GitHub token secret avoids rate limits on @vscode/ripgrep's release download.
 RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN \
-    yarn install --production --network-timeout 100000 && yarn cache clean
+    yarn install --production --frozen-lockfile --network-timeout 100000 && yarn cache clean
 WORKDIR /app
 
 # Install collector dependencies
 COPY --chown=anythingllm:anythingllm ./collector/ ./collector/
 WORKDIR /app/collector
-ENV PUPPETEER_DOWNLOAD_BASE_URL=https://storage.googleapis.com/chrome-for-testing-public
-RUN yarn install --production --network-timeout 100000 && yarn cache clean
+# The collector launches regular Chrome in headless mode.
+RUN PUPPETEER_CHROME_HEADLESS_SHELL_SKIP_DOWNLOAD=true \
+    yarn install --production --frozen-lockfile --network-timeout 100000 && yarn cache clean
 
 WORKDIR /app
 USER anythingllm

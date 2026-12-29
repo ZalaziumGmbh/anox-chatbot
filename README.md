@@ -4,8 +4,9 @@ Zalazium's AnythingLLM based chatbot. `server/` is the Node API, `collector/`
 processes documents and `frontend/` contains the browser UI. The runtime image
 is built from `docker/Dockerfile`.
 
-The devcontainer installs Node 22 and the required browser libraries. Its initial
-setup installs dependencies and prepares the local environment/database. Start
+Use Node 22.13 or newer. The devcontainer installs Node 22, browser libraries and
+unzip for the Chrome download. Its initial setup installs dependencies and
+prepares the local environment and database. Start
 `yarn dev:server`, `yarn dev:collector` and `yarn dev:frontend` in separate terminals.
 Ports 3001 and 3000 are forwarded by the editor. Puppeteer needs its configured
 browser capability. Never use a production environment for a local development run.
@@ -16,6 +17,12 @@ For isolated verification, CI initializes Prisma and runs the
 managed runtime checks, Jest, and the embed and frontend builds. Check sign in
 at a narrow viewport in both authentication modes, including a delayed login
 response. Use synthetic API replies for this check.
+
+Run `node scripts/security-regression.cjs` from `server/` after installing the
+server and collector dependencies. Keep the two scoped overrides for image
+sizing and HTML parsing until the parent packages support the fixed versions.
+When updating the OpenAI client, check local models without an API key as well
+as structured output and stream errors.
 
 ## Development
 

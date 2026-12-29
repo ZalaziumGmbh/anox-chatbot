@@ -6,7 +6,6 @@ const { writeToServerDocuments, documentsFolder } = require("../../files");
 const { tokenizeString } = require("../../tokenizer");
 const path = require("path");
 const fs = require("fs");
-const RuntimeSettings = require("../../runtimeSettings");
 const { decodePathname } = require("../../url");
 const { scrapeGenericUrl } = require("../../../processLink/convert/generic");
 const { determineContentType } = require("../../../processLink/helpers");
@@ -55,33 +54,7 @@ async function getPageLinks(url, baseUrl) {
     const { processVia } = await determineContentType(url);
     if (processVia !== "web") return [];
 
-    const runtimeSettings = new RuntimeSettings();
-    /** @type {import('puppeteer').PuppeteerLaunchOptions} */
-    let launchConfig = { headless: "new" };
-
-    /* On MacOS 15.1, the headless=new option causes the browser to crash immediately.
-     * It is not clear why this is the case, but it is reproducible. Since AnythinglLM
-     * in production runs in a container, we can disable headless mode to workaround the issue for development purposes.
-     *
-     * This may show a popup window when scraping a page in development mode.
-     * This is expected behavior if seen in development mode on MacOS 15+
-     */
-    if (
-      process.platform === "darwin" &&
-      process.env.NODE_ENV === "development"
-    ) {
-      console.log(
-        "Darwin Development Mode: Disabling headless mode to prevent Chromium from crashing."
-      );
-      launchConfig.headless = "false";
-    }
-
     const loader = new PuppeteerLoader(url, {
-      launchOptions: {
-        headless: launchConfig.headless,
-        ignoreHTTPSErrors: true,
-        args: runtimeSettings.get("browserLaunchArgs"),
-      },
       gotoOptions: { waitUntil: "networkidle2" },
     });
     const docs = await loader.load();
@@ -135,24 +108,6 @@ function extractLinks(html, baseUrl, pageUrl = baseUrl) {
 }
 
 async function bulkScrapePages(links, outFolderPath) {
-  const runtimeSettings = new RuntimeSettings();
-  /** @type {import('puppeteer').PuppeteerLaunchOptions} */
-  let launchConfig = { headless: "new" };
-
-  /* On MacOS 15.1, the headless=new option causes the browser to crash immediately.
-   * It is not clear why this is the case, but it is reproducible. Since AnythinglLM
-   * in production runs in a container, we can disable headless mode to workaround the issue for development purposes.
-   *
-   * This may show a popup window when scraping a page in development mode.
-   * This is expected behavior if seen in development mode on MacOS 15+
-   */
-  if (process.platform === "darwin" && process.env.NODE_ENV === "development") {
-    console.log(
-      "Darwin Development Mode: Disabling headless mode to prevent Chromium from crashing."
-    );
-    launchConfig.headless = "false";
-  }
-
   const scrapedData = [];
 
   for (let i = 0; i < links.length; i++) {
@@ -164,11 +119,6 @@ async function bulkScrapePages(links, outFolderPath) {
       const { processVia } = await determineContentType(link);
       if (processVia === "web") {
         const loader = new PuppeteerLoader(link, {
-          launchOptions: {
-            headless: launchConfig.headless,
-            ignoreHTTPSErrors: true,
-            args: runtimeSettings.get("browserLaunchArgs"),
-          },
           gotoOptions: { waitUntil: "networkidle2" },
           async evaluate(page) {
             return await page.evaluate(() => document.body.innerText);

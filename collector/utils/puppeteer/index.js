@@ -1,6 +1,7 @@
 const {
   PuppeteerWebBaseLoader,
 } = require("@langchain/community/document_loaders/web/puppeteer");
+const RuntimeSettings = require("../runtimeSettings");
 
 /**
  * Puppeteer page loader for the collector. Always closes the browser, whether the
@@ -14,7 +15,11 @@ class PuppeteerLoader extends PuppeteerWebBaseLoader {
   async scrape() {
     const { launch } = await PuppeteerWebBaseLoader.imports();
     const browser = await launch({
-      headless: true,
+      // Local development on macOS needs a visible browser.
+      headless: !(
+        process.platform === "darwin" && process.env.NODE_ENV === "development"
+      ),
+      args: new RuntimeSettings().get("browserLaunchArgs"),
       defaultViewport: null,
       ignoreDefaultArgs: ["--disable-extensions"],
       ...this.options?.launchOptions,

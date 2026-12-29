@@ -4,11 +4,17 @@ const path = require("node:path");
 const fs = require("node:fs");
 const os = require("node:os");
 const { createRequire } = require("node:module");
+// Keep generated documents in temporary storage even in a configured devcontainer.
+process.env.NODE_ENV = "test";
+delete process.env.CHATBOT_FILE_BACKEND;
+const collector = createRequire(path.resolve(__dirname, "../../collector/index.js"));
 for (const part of ["server", "collector"]) {
   const scoped = createRequire(path.resolve(__dirname, "../..", part, "index.js"));
-  // Keep the retired expression compiler out of both dependency trees.
-  assert.throws(() => scoped.resolve("expr-eval"), { code: "MODULE_NOT_FOUND" });
-  assert.doesNotMatch(fs.readFileSync(path.resolve(__dirname, "../..", part, "yarn.lock"), "utf8"), /^"?expr-eval@/m);
+  const lock = fs.readFileSync(path.resolve(__dirname, "../..", part, "yarn.lock"), "utf8");
+  for (const name of ["expr-eval", "extract-zip"]) {
+    assert.throws(() => scoped.resolve(name), { code: "MODULE_NOT_FOUND" });
+    assert.doesNotMatch(lock, new RegExp(`^"?${name}@`, "m"));
+  }
   // Known ONNX wire data exercises generated v6 bindings against patched v7.
   const { onnx } = scoped("onnx-proto");
   const wire = Buffer.from("0809120973796e7468657469633a0b120973796e746865746963", "hex");
@@ -19,27 +25,57 @@ for (const part of ["server", "collector"]) {
   assert.deepEqual(Buffer.from(onnx.ModelProto.encode(model).finish()), wire);
 }
 async function verifyOfficeImports() {
-  const collector = createRequire(path.resolve(__dirname, "../../collector/index.js"));
-  const office = collector("officeparser");
   const Zip = require("adm-zip");
+  const PptxGenJS = require("pptxgenjs");
+  const { Document, Packer, Paragraph } = require("docx");
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "office-security-"));
-  const fixtures = {
-    docx: ["word/document.xml", '<w:document xmlns:w="urn:test"><w:body><w:p><w:r><w:t>Synthetic Grüße</w:t></w:r></w:p></w:body></w:document>'],
-    pptx: ["ppt/slides/slide1.xml", '<p:sld xmlns:p="urn:p" xmlns:a="urn:a"><a:p><a:r><a:t>Synthetic Grüße</a:t></a:r></a:p></p:sld>'],
-    odt: ["content.xml", '<office:document-content xmlns:office="urn:office" xmlns:text="urn:text"><office:body><office:text><text:p>Synthetic Grüße</text:p></office:text></office:body></office:document-content>'],
-  };
+  const originalStorage = process.env.STORAGE_DIR;
+  process.env.STORAGE_DIR = directory;
   try {
-    for (const [extension, [name, content]] of Object.entries(fixtures)) {
+    const asDocx = collector("./processSingleFile/convert/asDocx");
+    const asOffice = collector("./processSingleFile/convert/asOfficeMime");
+    const text = "Synthetic Grüße";
+    const doc = new Document({ sections: [{ children: [new Paragraph(text)] }] });
+    fs.writeFileSync(path.join(directory, "test.docx"), await Packer.toBuffer(doc));
+
+    const png = await require("sharp")({
+      create: { width: 8, height: 4, channels: 3, background: "blue" },
+    }).png().toBuffer();
+    const { imageSize } = await import("image-size");
+    const { width, height } = imageSize(png);
+    assert.deepEqual([width, height], [8, 4]);
+    const deck = new PptxGenJS();
+    const slide = deck.addSlide();
+    slide.addText(text, { x: 1, y: 1, w: 4, h: 1 });
+    slide.addImage({ data: "data:image/png;base64," + png.toString("base64"), x: 1, y: 2, w: 2, h: 1 });
+    await deck.writeFile({ fileName: path.join(directory, "test.pptx") });
+
+    for (const [extension, body] of Object.entries({
+      odt: `<office:text><text:p>${text}</text:p></office:text>`,
+      odp: `<office:presentation><draw:page><draw:frame><draw:text-box><text:p>${text}</text:p></draw:text-box></draw:frame></draw:page></office:presentation>`,
+    })) {
       const archive = new Zip();
-      archive.addFile(name, Buffer.from(content));
-      const file = path.join(directory, `synthetic.${extension}`);
-      archive.writeZip(file);
-      assert.equal((await office.parseOfficeAsync(file)).trim(), "Synthetic Grüße");
+      archive.addFile("content.xml", Buffer.from(
+        `<office:document-content xmlns:office="urn:office" xmlns:draw="urn:draw" xmlns:text="urn:text"><office:body>${body}</office:body></office:document-content>`
+      ));
+      archive.writeZip(path.join(directory, `test.${extension}`));
+    }
+
+    for (const ext of ["docx", "pptx", "odt", "odp"]) {
+      const read = ext === "docx" ? asDocx : asOffice;
+      const filename = `test.${ext}`;
+      const result = await read({ filename, fullFilePath: path.join(directory, filename) });
+      assert.equal(result.success, true, filename);
+      const content = result.documents[0].pageContent.trim();
+      assert.equal(content.split("\n")[0], text);
+      assert.doesNotMatch(content, /\[Image:/);
     }
   } finally {
+    if (originalStorage === undefined) delete process.env.STORAGE_DIR;
+    else process.env.STORAGE_DIR = originalStorage;
     fs.rmSync(directory, { recursive: true, force: true });
   }
-  console.log("PASS expression dependency removed, ONNX wire compatibility and DOCX/PPTX/ODT imports");
+  console.log("PASS dependency checks, ONNX compatibility and DOCX/PPTX/ODT/ODP imports");
 }
 async function verifyUploadParser() {
   // Keep a vulnerable parser's synchronous loop bounded in its own process.
@@ -106,9 +142,13 @@ async function verifyClientDependencies() {
     const format = zodResponseFormat(z.object({ title: z.string() }), "test");
     assert.equal(format.json_schema.schema.properties.title.type, "string");
   }
-  const { XMLBuilder, XMLParser } = require("fast-xml-parser");
-  const data = { tool: { name: "test", description: "A & B" } };
-  assert.deepEqual(new XMLParser().parse(new XMLBuilder().build(data)), data);
+  const { htmlToText } = collector("html-to-text");
+  const { parse } = collector("node-html-parser");
+  const { JSDOM } = require("jsdom");
+  const html = '<article><p>Tea &amp; Kaffee</p></article>';
+  assert.equal(htmlToText(html), "Tea & Kaffee");
+  assert.equal(parse(html).querySelector("article > p").text, "Tea & Kaffee");
+  assert.equal(JSDOM.fragment(html).querySelector("article > p").textContent, "Tea & Kaffee");
 
   // The streaming reader, unlike the regular workbook reader, uses unzipper.
   const Excel = require("exceljs");
@@ -120,7 +160,7 @@ async function verifyClientDependencies() {
     for await (const row of sheet) rows.push(row.values.slice(1));
   }
   assert.deepEqual(rows, [["Hello", "Grüße"]]);
-  console.log("PASS model callbacks, structured output, XML and streamed workbook");
+  console.log("PASS model callbacks, structured output, HTML and streamed workbook");
 }
 Promise.resolve()
   .then(verifyUploadParser)

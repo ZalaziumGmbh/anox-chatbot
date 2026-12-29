@@ -59,10 +59,6 @@ jobs:
             XDG_RUNTIME_DIR="/run/user/${test_uid}" DOCKER_HOST="unix:///run/user/${test_uid}/docker.sock" \
             docker info --format '{{json .SecurityOptions}}' | grep -q rootless
       - name: Run the full suite with synthetic data and no credentials
-        env:
-          # Read-only job token: release downloads during yarn install (e.g. @vscode/ripgrep)
-          # are rate-limited without it on shared runners.
-          GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -87,14 +83,14 @@ jobs:
             mirror.gcr.io/library/postgres:17
           sudo runuser -u tester -- env -i HOME=/home/tester PATH=/usr/local/bin:/usr/bin:/bin \
             XDG_RUNTIME_DIR="/run/user/${test_uid}" DOCKER_HOST="unix:///run/user/${test_uid}/docker.sock" \
-            GITHUB_TOKEN="$GITHUB_TOKEN" docker run --rm --network chatbot-ci --memory 3g --cpus 2 -e GITHUB_TOKEN \
+            docker run --rm --network chatbot-ci --memory 3g --cpus 2 \
             --mount type=bind,src=/home/tester/app,dst=/source,readonly \
             chatbot-ci-tools sh -ec '
               mkdir /tmp/app
               cp -R /source/. /tmp/app/
               chown -R node:node /tmp/app
               runuser -u node -- env -i HOME=/home/node PATH=/usr/local/bin:/usr/bin:/bin \
-                CI=true GITHUB_TOKEN="$GITHUB_TOKEN" PUPPETEER_SKIP_DOWNLOAD=true DISABLE_TELEMETRY=true SYNTHETIC_TEST=1 sh -ec '\''
+                CI=true PUPPETEER_SKIP_DOWNLOAD=true DISABLE_TELEMETRY=true SYNTHETIC_TEST=1 sh -ec '\''
                   cd /tmp/app
                   yarn install --frozen-lockfile --non-interactive
                   for part in server collector frontend embed; do
@@ -115,14 +111,12 @@ jobs:
             '
       - name: Build the image and qualify it rootless without registry credentials
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           # The rootless daemon cannot run every package postinst of the Ubuntu base, so the
           # runner's Docker builds; the image is then tested in the tester's rootless daemon.
-          docker build -f docker/Dockerfile --secret id=github_token,env=GITHUB_TOKEN \
+          docker build -f docker/Dockerfile \
             --label org.opencontainers.image.revision="$GITHUB_SHA" -t zalaziumcode/anox-chatbot:latest .
           test_uid=$(id -u tester)
           rootless() {

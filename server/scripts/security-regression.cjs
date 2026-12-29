@@ -8,6 +8,13 @@ const { createRequire } = require("node:module");
 process.env.NODE_ENV = "test";
 delete process.env.CHATBOT_FILE_BACKEND;
 const collector = createRequire(path.resolve(__dirname, "../../collector/index.js"));
+// The platform binary is optional at install time but required for document search.
+const search = require("node:child_process").execFileSync(
+  require("@vscode/ripgrep").rgPath,
+  ["--fixed-strings", "--", "Grüße", "-"],
+  { input: "Other\nGrüße\n", encoding: "utf8", timeout: 5000 }
+);
+assert.equal(search.trim(), "Grüße");
 for (const part of ["server", "collector"]) {
   const scoped = createRequire(path.resolve(__dirname, "../..", part, "index.js"));
   const lock = fs.readFileSync(path.resolve(__dirname, "../..", part, "yarn.lock"), "utf8");

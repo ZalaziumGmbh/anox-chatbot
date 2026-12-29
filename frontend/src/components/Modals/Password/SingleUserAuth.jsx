@@ -28,9 +28,8 @@ export default function SingleUserAuth() {
     if (loading) return;
     setError(null);
     setLoading(true);
-    const data = {};
-    const form = new FormData(e.target);
-    for (var [key, value] of form.entries()) data[key] = value;
+    const data = Object.fromEntries(new FormData(e.currentTarget));
+    e.currentTarget.elements.namedItem("password").value = "";
     const { valid, token, message, recoveryCodes } =
       await System.requestToken(data);
     if (valid && !!token) {
@@ -70,6 +69,8 @@ export default function SingleUserAuth() {
   return (
     <>
       <form
+        method="post"
+        aria-busy={loading}
         onSubmit={handleLogin}
         className="flex w-full max-w-sm flex-col items-center"
       >
@@ -89,10 +90,11 @@ export default function SingleUserAuth() {
           <div className="w-full flex flex-col gap-y-3">
             <div className="w-full flex flex-col gap-y-2">
               <label htmlFor="login-password" className="text-zinc-300 light:text-slate-800 text-sm">
-                Password
+                {t("login.multi-user.placeholder-password")}
               </label>
               <PasswordInput
                 id="login-password"
+                disabled={loading}
                 name="password"
                 containerClassName="w-full"
                 className="border-none bg-zinc-800 light:bg-slate-200 text-zinc-200 light:text-zinc-600 text-sm rounded-lg p-2.5 w-full h-[34px] focus:outline-none focus:ring-1 focus:ring-sky-300"
@@ -100,7 +102,7 @@ export default function SingleUserAuth() {
                 autoComplete="current-password"
               />
             </div>
-            {error && <p role="alert" className="text-red-400 text-sm">Error: {error}</p>}
+            {error && <p role="alert" className="text-red-400 light:text-red-700 text-sm">{error}</p>}
           </div>
         </div>
         <div className="flex items-center px-4 sm:px-12 mt-9 space-x-2 w-full flex-col gap-y-6">

@@ -32,6 +32,7 @@ const RecoveryForm = ({ onSubmit, setShowRecoveryForm }) => {
 
   return (
     <form
+      method="post"
       onSubmit={handleSubmit}
       className="flex w-full max-w-sm flex-col items-center"
     >
@@ -114,13 +115,14 @@ const ResetPasswordForm = ({ onSubmit }) => {
 
   return (
     <form
+      method="post"
       onSubmit={handleSubmit}
       className="flex w-full max-w-sm flex-col items-center"
     >
       <div className="flex items-start justify-between pt-7 pb-9">
         <div className="flex items-center flex-col gap-y-[18px] max-w-full">
           <div className="flex gap-x-1">
-            <h3 className="text-white light:text-slate-950 text-[38px] leading-[28px] font-medium text-center white-space-nowrap block">
+            <h3 className="text-white light:text-slate-950 text-3xl leading-tight font-medium text-center white-space-nowrap block">
               Reset Password
             </h3>
           </div>
@@ -194,9 +196,8 @@ export default function MultiUserAuth() {
     if (loading) return;
     setError(null);
     setLoading(true);
-    const data = {};
-    const form = new FormData(e.target);
-    for (var [key, value] of form.entries()) data[key] = value;
+    const data = Object.fromEntries(new FormData(e.currentTarget));
+    e.currentTarget.elements.namedItem("password").value = "";
     const { valid, user, token, message, recoveryCodes } =
       await System.requestToken(data);
     if (valid && !!token && !!user) {
@@ -286,13 +287,15 @@ export default function MultiUserAuth() {
   return (
     <>
       <form
+        method="post"
+        aria-busy={loading}
         onSubmit={handleLogin}
         className="flex w-full max-w-sm flex-col items-center"
       >
         <div className="flex items-start justify-between pt-7 pb-9">
           <div className="flex items-center flex-col gap-y-[18px] max-w-full">
             <div className="flex gap-x-1">
-              <h3 className="text-white light:text-slate-950 text-[38px] leading-[28px] font-medium text-center white-space-nowrap block">
+              <h3 className="text-white light:text-slate-950 text-3xl leading-tight font-medium text-center white-space-nowrap block">
                 {t("login.multi-user.welcome")}
               </h3>
             </div>
@@ -309,6 +312,9 @@ export default function MultiUserAuth() {
               </label>
               <input
                 id="login-username"
+                disabled={loading}
+                autoCapitalize="none"
+                spellCheck={false}
                 name="username"
                 type="text"
                 className="border-none bg-zinc-800 light:bg-slate-200 text-zinc-200 light:text-zinc-600 text-sm rounded-lg p-2.5 w-full h-[34px] focus:outline-none focus:ring-1 focus:ring-sky-300"
@@ -322,6 +328,7 @@ export default function MultiUserAuth() {
               </label>
               <PasswordInput
                 id="login-password"
+                disabled={loading}
                 name="password"
                 containerClassName="w-full"
                 className="border-none bg-zinc-800 light:bg-slate-200 text-zinc-200 light:text-zinc-600 text-sm rounded-lg p-2.5 w-full h-[34px] focus:outline-none focus:ring-1 focus:ring-sky-300"
@@ -329,7 +336,7 @@ export default function MultiUserAuth() {
                 autoComplete="current-password"
               />
             </div>
-            {error && <p role="alert" className="text-red-400 text-sm">Error: {error}</p>}
+            {error && <p role="alert" className="text-red-400 light:text-red-700 text-sm">{error}</p>}
           </div>
         </div>
         <div className="flex items-center px-4 sm:px-12 mt-9 space-x-2 w-full flex-col gap-y-6">
@@ -345,6 +352,7 @@ export default function MultiUserAuth() {
           <button
             type="button"
             className="text-zinc-200 light:text-zinc-600 hover:text-sky-300 light:hover:text-sky-600 hover:underline text-sm flex gap-x-1"
+            disabled={loading}
             onClick={handleResetPassword}
           >
             {t("login.multi-user.forgot-pass")}?

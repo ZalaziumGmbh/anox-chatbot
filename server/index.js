@@ -50,6 +50,7 @@ const { memoryEndpoints } = require("./endpoints/memory");
 const { httpLogger } = require("./middleware/httpLogger");
 const { defaultRequestBody } = require("./utils/middleware/requestBody");
 const app = express();
+app.disable("x-powered-by");
 const apiRouter = express.Router();
 
 // Only log HTTP requests in development mode and if the ENABLE_HTTP_LOGGER environment variable is set to true
@@ -64,6 +65,14 @@ if (
   );
 }
 app.use(cors({ origin: true }));
+app.use("/api", (request, response, next) => {
+  response.set("X-Content-Type-Options", "nosniff");
+  if (request.headers.authorization || request.method !== "GET" ||
+      request.path === "/system/check-token" || request.path === "/system/refresh-user") {
+    response.set("Cache-Control", "no-store");
+  }
+  next();
+});
 app.use(defaultRequestBody);
 
 if (!!process.env.ENABLE_HTTPS) {

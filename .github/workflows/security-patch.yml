@@ -1,0 +1,127 @@
+name: Security patch
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+permissions: {}
+jobs:
+  patch:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.id == 49699333 &&
+      github.event.workflow_run.head_repository.id == github.event.repository.id &&
+      vars.PAUSE_SECURITY_PATCHES != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: security-patches
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: read
+      checks: read
+      statuses: read
+    steps:
+      # No checkout, artifacts, installation scripts or PR code in this job.
+      - name: Check signed Dependabot changes and their exact CI results
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_FILES: 'ci.yaml'
+          DIRECTORIES: '. collector server frontend'
+          REQUIRED: 'ci'
+          SKIPPED: 'Build and push QA image for PR|run-script|changes|lint-server|lint-frontend|lint-collector'
+        run: |
+          from collections import Counter
+          import json
+          import os
+          from pathlib import Path, PurePosixPath
+          import re
+          import subprocess
+
+          def require(condition, reason):
+              if not condition:
+                  print("Manual review:", reason)
+                  raise SystemExit(0)
+
+          def api(path, body=None):
+              cmd = ["gh", "api", "repos/" + os.environ["GITHUB_REPOSITORY"] + "/" + path]
+              if body is not None:
+                  cmd.extend(["--method", "PUT" if path.endswith("/merge") else "POST", "--input", "-"])
+              output = subprocess.check_output(cmd, input=json.dumps(body).encode() if body else None)
+              return json.loads(output) if output else None
+
+          def check_file(file, old, new):
+              path = PurePosixPath(file["filename"])
+              require(file["status"] == "modified" and str(path.parent) in os.environ["DIRECTORIES"].split()
+                      and path.name in {"package.json", "package-lock.json", "yarn.lock", "Cargo.toml", "Cargo.lock",
+                                        "requirements.txt", "requirements-dev.txt", "requirements-test.txt"},
+                      "unexpected file")
+              lines = file.get("patch", "").splitlines()
+              before, after = ([s[1:] for s in lines if s.startswith(sign)] for sign in "-+")
+              require(0 < len(before) == len(after) <= 24 and len(before) == file["deletions"]
+                      and len(after) == file["additions"], "incomplete or structural change")
+              def normal(line):
+                  line = re.sub(r"sha(?:256|384|512)-[a-zA-Z0-9+/=]+", "digest", line)
+                  return re.sub(r'(?<=#)[a-f0-9]{40}\b|(?<=checksum = ")[a-f0-9]{64}\b', "digest", line)
+              require(any(old in line for line in before)
+                      and all(normal(a.replace(old, new)) == normal(b) for a,b in zip(before, after)),
+                      "changes beyond the version and its checksums")
+
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          run = event["workflow_run"]
+          repo = event["repository"]
+          bot = 49699333
+          require(repo["owner"]["login"].lower() == "zalaziumgmbh" and not repo["archived"] and repo["default_branch"] == "main"
+                  and run["actor"]["id"] == bot and run["event"] == "pull_request" and run["conclusion"] == "success"
+                  and run["path"] in [".github/workflows/" + p for p in os.environ["TEST_FILES"].split()]
+                  and run["head_repository"]["id"] == repo["id"] and len(run["pull_requests"]) == 1, "test origin")
+          link = run["pull_requests"][0]
+          sha = run["head_sha"]
+          number = int(link["number"])
+          pr = api(f"pulls/{number}")
+          require(pr["state"] == "open" and not pr["draft"] and pr["user"]["id"] == bot
+                  and pr["head"]["repo"]["id"] == repo["id"] and pr["head"]["ref"].startswith("dependabot/")
+                  and pr["head"]["sha"] == link["head"]["sha"] == sha and pr["base"]["ref"] == link["base"]["ref"] == "main"
+                  and pr["base"]["repo"]["id"] == repo["id"] and pr["commits"] == 1 and 1 <= pr["changed_files"] <= 2, "pull request changed")
+          require("You can disable automated security fix PRs for this repo" in (pr["body"] or "")
+                  and not pr["requested_reviewers"] and not pr["requested_teams"]
+                  and not any(l["name"].lower() not in ("security", "dependencies", "python", "javascript", "rust")
+                              for l in pr["labels"]), "review requested or not a security fix")
+          commit = api(f"commits/{sha}")
+          require(commit["author"]["id"] == bot and commit["commit"]["verification"]["verified"]
+                  and len(commit["parents"]) == 1 and commit["parents"][0]["sha"] == link["base"]["sha"]
+                  and link["base"]["sha"] == pr["base"]["sha"], "unverified or stale commit")
+          message = commit["commit"]["message"]
+          match = re.fullmatch(r"(?:[\w()/-]+: )?bump ([\w@./-]+) from v?(\d+\.\d+\.\d+) to v?(\d+\.\d+\.\d+)(?: in /\S*)?",
+                               message.splitlines()[0], re.I)
+          require(match and message.count("- dependency-name: ") == 1, "group or unknown version")
+          name, old, new = match.groups()
+          require(f"- dependency-name: {name}\n" in message and f"  dependency-version: {new}\n" in message
+                  and old.rsplit(".",1)[0] == new.rsplit(".",1)[0] and int(old.split(".")[-1]) < int(new.split(".")[-1]),
+                  "not a single patch")
+          require(not re.search(r"auth|login|password|bcrypt|argon|passlib|jwt|oidc|saml|session|cookie|secret|token|crypto|openssl|rustls|litellm|msal|deploy|signing|keyring|passport|pyotp|webauthn|ssh|kubernetes", name, re.I),
+                  "sensitive component")
+          files = api(f"pulls/{number}/files")
+          require(len(files) == pr["changed_files"] and len({PurePosixPath(f["filename"]).parent for f in files}) == 1,
+                  "unexpected file set")
+          for file in files:
+              check_file(file, old, new)
+          checks = api(f"commits/{sha}/check-runs?per_page=100")
+          passed = Counter(c["name"] for c in checks["check_runs"]
+                           if c["app"]["slug"] == "github-actions" and c["conclusion"] == "success")
+          require(len(checks["check_runs"]) == checks["total_count"]
+                  and all(c["conclusion"] == "success" or (c["conclusion"] == "skipped" and c["name"] in
+                          os.environ["SKIPPED"].split("|")) for c in checks["check_runs"])
+                  and not (Counter(os.environ["REQUIRED"].split("|")) - passed), "missing or unsuccessful checks")
+          status = api(f"commits/{sha}/status")
+          require(not status["total_count"] or status["state"] == "success", "commit status")
+          require(not api(f"pulls/{number}/reviews") and pr["mergeable_state"] == "clean"
+                  and api("git/ref/heads/main")["object"]["sha"] == pr["base"]["sha"], "review or new commits")
+          result = api(f"pulls/{number}/merge", {"sha":sha, "merge_method":"merge"})
+          if not result["merged"] or not re.fullmatch("[0-9a-f]{40}", result["sha"]):
+              raise SystemExit("Merge refused")
+          # GitHub does not start push workflows for its own token. Start only the regular main build.
+          api("dispatches", {"event_type":"security_patch", "client_payload":{"revision":result["sha"]}})
+          print(f"Merged security patch #{number} and requested main CI.")

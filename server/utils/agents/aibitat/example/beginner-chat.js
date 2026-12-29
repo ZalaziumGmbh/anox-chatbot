@@ -1,7 +1,6 @@
 // You must execute this example from within the example folder.
 const AIbitat = require("../index.js");
 const { cli } = require("../plugins/cli.js");
-const { NodeHtmlMarkdown } = require("node-html-markdown");
 require("dotenv").config({ path: `../../../../.env.development` });
 
 const Agent = {
@@ -26,7 +25,6 @@ const aibitat = new AIbitat({
         "https://raw.githubusercontent.com/wladiston/aibitat/main/README.md"
       )
         .then((res) => res.text())
-        .then((html) => NodeHtmlMarkdown.translate(html))
         .catch((e) => {
           console.error(e.message);
           return "FAILED TO FETCH";

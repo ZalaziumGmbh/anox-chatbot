@@ -87,25 +87,23 @@ function parseHTMLwithSelector(html, selector = null, context) {
     return { success: true, content: html };
   }
 
-  const Cheerio = require("cheerio");
-  const $ = Cheerio.load(html);
-  const selectedElements = $(selector);
-
-  let content;
-  if (selectedElements.length === 0) {
-    return { success: false, content: null };
-  } else if (selectedElements.length === 1) {
-    content = selectedElements.html();
-  } else {
-    context.introspect(
-      `Found ${selectedElements.length} elements matching selector: ${selector}`
-    );
-    content = selectedElements
-      .map((_, element) => $(element).html())
-      .get()
-      .join("\n");
+  const { JSDOM } = require("jsdom");
+  // Use browser CSS selectors without loading resources or running page scripts.
+  const { window } = new JSDOM(html);
+  try {
+    const matches = window.document.querySelectorAll(selector);
+    if (!matches.length) return { success: false, content: null };
+    if (matches.length > 1)
+      context.introspect(
+        `Found ${matches.length} elements matching selector: ${selector}`
+      );
+    return {
+      success: true,
+      content: Array.from(matches, (node) => node.innerHTML).join("\n"),
+    };
+  } finally {
+    window.close();
   }
-  return { success: true, content };
 }
 
 module.exports = executeWebScraping;

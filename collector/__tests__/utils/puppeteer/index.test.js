@@ -82,23 +82,22 @@ describe("PuppeteerLoader", () => {
       await scrape();
       expect(launch).toHaveBeenLastCalledWith({
         headless: true,
+        args: [],
         defaultViewport: null,
         ignoreDefaultArgs: ["--disable-extensions"],
       });
 
       await scrape({
         launchOptions: {
-          headless: "new",
-          ignoreHTTPSErrors: true,
-          args: ["--no-sandbox"],
+          headless: false,
+          args: ["--disable-background-networking"],
         },
       });
       expect(launch).toHaveBeenLastCalledWith({
-        headless: "new",
+        headless: false,
         defaultViewport: null,
         ignoreDefaultArgs: ["--disable-extensions"],
-        ignoreHTTPSErrors: true,
-        args: ["--no-sandbox"],
+        args: ["--disable-background-networking"],
       });
     });
 

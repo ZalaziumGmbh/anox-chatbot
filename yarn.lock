@@ -235,6 +235,21 @@
   dependencies:
     "@babel/helper-plugin-utils" "^7.29.17"
 
+"@babel/plugin-transform-export-namespace-from@7.29.17":
+  version "7.29.17"
+  resolved "https://registry.npmjs.org/@babel/plugin-transform-export-namespace-from/-/plugin-transform-export-namespace-from-7.29.17.tgz#890676058ecfe1b9acbf7031631f70d17c906a8a"
+  integrity sha512-lVj1+lRiOm2RC9SVOFJ8gslt5XWJaJofEFdqzDakbEw6ImtmuJqPVcPnJwofPq16o0zTXaRKNdvWmkIy/ASblg==
+  dependencies:
+    "@babel/helper-plugin-utils" "^7.29.17"
+
+"@babel/plugin-transform-modules-commonjs@7.29.17":
+  version "7.29.17"
+  resolved "https://registry.npmjs.org/@babel/plugin-transform-modules-commonjs/-/plugin-transform-modules-commonjs-7.29.17.tgz#9293f32af4325556a5417b9203e45399f3789996"
+  integrity sha512-pm8Y/ei0BNKnQDlgBxt1Gdh6nD+ulWB0xooAADgiT8TTXXPxDzU93F2OraEfei2s2X0UFvFExc4Ag9A5GE4XWQ==
+  dependencies:
+    "@babel/helper-module-transforms" "^7.29.17"
+    "@babel/helper-plugin-utils" "^7.29.17"
+
 "@babel/template@^7.29.17", "@babel/template@^7.3.3":
   version "7.29.17"
   resolved "https://registry.npmjs.org/@babel/template/-/template-7.29.17.tgz#1c6637fff5dadaa4fab9580880b34580f4908f96"

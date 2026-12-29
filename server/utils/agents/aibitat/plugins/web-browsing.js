@@ -1130,8 +1130,8 @@ const webBrowsing = {
              * @returns {string} The plain text of the fragment.
              */
             function htmlToText(fragment = "") {
-              const Cheerio = require("cheerio");
-              return Cheerio.load(fragment, null, false).text().trim();
+              const { JSDOM } = require("jsdom");
+              return JSDOM.fragment(fragment).textContent.trim();
             }
 
             this.super.introspect(

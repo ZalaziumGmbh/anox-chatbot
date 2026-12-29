@@ -2,6 +2,22 @@ const Provider = require("../../../../../utils/agents/aibitat/providers/ai-provi
 const UnTooled = require("../../../../../utils/agents/aibitat/providers/helpers/untooled.js");
 const InheritMultiple = require("../../../../../utils/agents/aibitat/providers/helpers/classes.js");
 const { MODEL_PRICING } = require("../../../../../utils/helpers/modelPricing");
+const { OllamaAILLM } = require("../../../../../utils/AiProviders/ollama");
+const { LlmmanLLM } = require("../../../../../utils/AiProviders/llmman");
+
+test.each([
+  ["ollama", OllamaAILLM],
+  ["llmman", LlmmanLLM],
+])("%s passes the selected context limit to the Ollama client", (provider, client) => {
+  const limit = jest.spyOn(client, "promptWindowLimit").mockReturnValue(6144);
+  try {
+    const chat = Provider.LangChainChatModel(provider, { model: "test-model" });
+    expect(limit).toHaveBeenCalledWith("test-model");
+    expect(chat.invocationParams({}).options.num_ctx).toBe(6144);
+  } finally {
+    limit.mockRestore();
+  }
+});
 
 class TestProvider extends Provider {
   model = "test-model";

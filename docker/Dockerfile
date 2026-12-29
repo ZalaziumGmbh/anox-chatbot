@@ -149,7 +149,6 @@ WORKDIR /app
 # Install server layer
 # Also pull and build collector deps (chromium issues prevent bad bindings)
 FROM build AS backend-build
-COPY --chown=anythingllm:anythingllm ./security.cjs /app/security.cjs
 COPY --chown=anythingllm:anythingllm ./server /app/server/
 WORKDIR /app/server
 # Optional GitHub token secret avoids rate limits on @vscode/ripgrep's release download.

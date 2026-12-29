@@ -83,4 +83,47 @@ async function verifyUploadParser() {
   });
   console.log("PASS multipart file/Unicode upload and bounded malformed-field rejection");
 }
-Promise.resolve().then(verifyUploadParser).then(verifyOfficeImports).catch((error) => { console.error(error); process.exitCode = 1; });
+async function verifyClientDependencies() {
+  // Exercise the interfaces used by the pinned clients without sending any traces.
+  for (const part of ["server", "collector"]) {
+    const scoped = createRequire(path.resolve(__dirname, "../..", part, "index.js"));
+    const { LangChainTracer } = scoped("@langchain/core/tracers/tracer_langchain");
+    const { RunnableLambda } = scoped("@langchain/core/runnables");
+    const events = [];
+    const tracer = new LangChainTracer({
+      projectName: "synthetic",
+      client: {
+        createRun: async (run) => events.push(["start", run.id]),
+        updateRun: async (id) => events.push(["end", id]),
+      },
+    });
+    const plusOne = RunnableLambda.from((n) => n + 1);
+    assert.equal(await plusOne.invoke(2, { callbacks: [tracer] }), 3);
+    assert.deepEqual(events.map(([action]) => action), ["start", "end"]);
+    assert.equal(events[0][1], events[1][1]);
+    const { zodResponseFormat } = scoped("openai/helpers/zod");
+    const z = scoped("zod");
+    const format = zodResponseFormat(z.object({ title: z.string() }), "test");
+    assert.equal(format.json_schema.schema.properties.title.type, "string");
+  }
+  const { XMLBuilder, XMLParser } = require("fast-xml-parser");
+  const data = { tool: { name: "test", description: "A & B" } };
+  assert.deepEqual(new XMLParser().parse(new XMLBuilder().build(data)), data);
+
+  // The streaming reader, unlike the regular workbook reader, uses unzipper.
+  const Excel = require("exceljs");
+  const book = new Excel.Workbook();
+  book.addWorksheet("Test").addRow(["Hello", "Grüße"]);
+  const input = require("node:stream").Readable.from([await book.xlsx.writeBuffer()]);
+  const rows = [];
+  for await (const sheet of new Excel.stream.xlsx.WorkbookReader(input)) {
+    for await (const row of sheet) rows.push(row.values.slice(1));
+  }
+  assert.deepEqual(rows, [["Hello", "Grüße"]]);
+  console.log("PASS model callbacks, structured output, XML and streamed workbook");
+}
+Promise.resolve()
+  .then(verifyUploadParser)
+  .then(verifyOfficeImports)
+  .then(verifyClientDependencies)
+  .catch((error) => { console.error(error); process.exitCode = 1; });

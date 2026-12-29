@@ -21,9 +21,6 @@ export default defineConfig({
     port: 3000,
     host: "localhost"
   },
-  define: {
-    "process.env": process.env
-  },
   css: {
     postcss
   },

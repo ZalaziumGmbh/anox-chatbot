@@ -1,7 +1,7 @@
 /* eslint-env jest, node */
 const {
   PuppeteerWebBaseLoader,
-} = require("langchain/document_loaders/web/puppeteer");
+} = require("@langchain/community/document_loaders/web/puppeteer");
 const { PuppeteerLoader } = require("../../../utils/puppeteer");
 
 const URL = "https://example.com";

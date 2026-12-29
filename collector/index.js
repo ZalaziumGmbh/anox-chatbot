@@ -1,4 +1,3 @@
-require("../security.cjs")(require);
 process.env.NODE_ENV === "development"
   ? require("dotenv").config({ path: `.env.${process.env.NODE_ENV}` })
   : require("dotenv").config();

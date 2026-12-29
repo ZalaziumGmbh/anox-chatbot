@@ -13,7 +13,7 @@
 const { v4 } = require("uuid");
 const { ChatOpenAI } = require("@langchain/openai");
 const { ChatAnthropic } = require("@langchain/anthropic");
-const { ChatOllama } = require("@langchain/community/chat_models/ollama");
+const { ChatOllama } = require("@langchain/ollama");
 const { toValidNumber, safeJsonParse } = require("../../../http");
 const { getLLMProviderClass } = require("../../../helpers");
 const { MODEL_PRICING } = require("../../../helpers/modelPricing");
@@ -487,13 +487,26 @@ class Provider {
           ...config,
         });
       // OSS Model Runners
-      // case "anythingllm_ollama":
-      //   return new ChatOllama({
-      //     baseUrl: process.env.PLACEHOLDER,
-      //     ...config,
-      //   });
       case "ollama":
-        return OllamaLangchainChatModel.create(config);
+      case "llmman": {
+        const { baseUrl, defaultModel, client } =
+          provider === "ollama"
+            ? {
+                baseUrl: process.env.OLLAMA_BASE_PATH,
+                defaultModel: process.env.OLLAMA_MODEL_PREF,
+                client: OllamaAILLM,
+              }
+            : {
+                baseUrl: process.env.LLMMAN_BASE_PATH,
+                defaultModel: process.env.LLMMAN_MODEL_PREF,
+                client: LlmmanLLM,
+              };
+        return new ChatOllama({
+          baseUrl,
+          numCtx: client.promptWindowLimit(config.model || defaultModel),
+          ...config,
+        });
+      }
       case "lmstudio": {
         const apiKey = process.env.LMSTUDIO_AUTH_TOKEN ?? null;
         return new ChatOpenAI({
@@ -553,8 +566,6 @@ class Provider {
           ...config,
         });
       }
-      case "llmman":
-        return LlmmanLangchainChatModel.create(config);
       case "lemonade":
         return new ChatOpenAI({
           configuration: {
@@ -906,52 +917,6 @@ class Provider {
     return {
       textResponse: result.textResponse,
       functionCall: result.functionCall,
-    };
-  }
-}
-
-// Langchain Wrappers
-
-/**
- * Langchain chat model for llmman, which serves the Ollama API, so the same
- * client is reused. Passes context window options through so preferences are
- * respected between chat/agent and Langchain tooling.
- */
-class LlmmanLangchainChatModel {
-  static create(config = {}) {
-    return new ChatOllama({
-      baseUrl: process.env.LLMMAN_BASE_PATH,
-      ...this.queryOptions(config),
-      ...config,
-    });
-  }
-
-  static queryOptions(config = {}) {
-    const model = config?.model || process.env.LLMMAN_MODEL_PREF;
-    return {
-      num_ctx: LlmmanLLM.promptWindowLimit(model),
-    };
-  }
-}
-
-/**
- * Ollama Langchain Chat Model that supports passing in context window options
- * so that context window preferences are respected between Ollama chat/agent and in
- * Langchain tooling.
- */
-class OllamaLangchainChatModel {
-  static create(config = {}) {
-    return new ChatOllama({
-      baseUrl: process.env.OLLAMA_BASE_PATH,
-      ...this.queryOptions(config),
-      ...config,
-    });
-  }
-
-  static queryOptions(config = {}) {
-    const model = config?.model || process.env.OLLAMA_MODEL_PREF;
-    return {
-      num_ctx: OllamaAILLM.promptWindowLimit(model),
     };
   }
 }

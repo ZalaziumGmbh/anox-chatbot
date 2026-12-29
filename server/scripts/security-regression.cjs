@@ -4,17 +4,11 @@ const path = require("node:path");
 const fs = require("node:fs");
 const os = require("node:os");
 const { createRequire } = require("node:module");
-const lockCompilation = require("../../security.cjs");
 for (const part of ["server", "collector"]) {
   const scoped = createRequire(path.resolve(__dirname, "../..", part, "index.js"));
-  const { Parser } = scoped("expr-eval");
-  lockCompilation(scoped);
-  lockCompilation(scoped);
-  assert.equal(Parser.evaluate("2 * (3 + 4)"), 14);
-  const expression = Parser.parse("x + 1");
-  assert.equal(expression.evaluate({ x: 6 }), 7);
-  assert.throws(() => expression.toJSFunction("x"), /compilation is disabled/);
-  assert.throws(() => { Object.getPrototypeOf(expression).toJSFunction = () => 1; }, TypeError);
+  // Keep the retired expression compiler out of both dependency trees.
+  assert.throws(() => scoped.resolve("expr-eval"), { code: "MODULE_NOT_FOUND" });
+  assert.doesNotMatch(fs.readFileSync(path.resolve(__dirname, "../..", part, "yarn.lock"), "utf8"), /^"?expr-eval@/m);
   // Known ONNX wire data exercises generated v6 bindings against patched v7.
   const { onnx } = scoped("onnx-proto");
   const wire = Buffer.from("0809120973796e7468657469633a0b120973796e746865746963", "hex");
@@ -45,7 +39,7 @@ async function verifyOfficeImports() {
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
-  console.log("PASS expression guard, ONNX wire compatibility and DOCX/PPTX/ODT imports");
+  console.log("PASS expression dependency removed, ONNX wire compatibility and DOCX/PPTX/ODT imports");
 }
 async function verifyUploadParser() {
   // Keep a vulnerable parser's synchronous loop bounded in its own process.
